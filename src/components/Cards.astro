@@ -1,0 +1,11 @@
+---
+interface Item { href: string; title: string; text?: string; badge?: string }
+interface Props { items: Item[]; cls?: string }
+const { items, cls = 'grid' } = Astro.props;
+---
+<div class={cls}>{items.map((c) => (
+  <a class="card" href={c.href}>
+    <h3>{c.title}{c.badge && <span class="badge">{c.badge}</span>}</h3>
+    {c.text && <p>{c.text}</p>}
+  </a>
+))}</div>

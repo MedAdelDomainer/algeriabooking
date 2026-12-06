@@ -4,7 +4,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node scripts/tp-links.mjs",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "fetch-data": "node scripts/fetch-data.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",

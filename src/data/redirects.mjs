@@ -2,6 +2,12 @@
 // Astro génère une page avec meta refresh + canonical, que Google traite comme une redirection.
 // Les entrées marquées "lot 2" disparaîtront quand l'article réécrit sera publié à son URL d'origine.
 export const REDIRECTS = {
+  // V2 : guide visa devenu page dédiée
+  '/blog/e-visa-algerie-tourisme-2026/': '/fr/visa-algerie/',
+  '/fr/blog/e-visa-algerie-tourisme-2026/': '/fr/visa-algerie/',
+  '/en/blog/e-visa-algeria-tourism-2026/': '/algeria-visa/',
+  '/blog/e-visa-algeria-tourism-2026/': '/algeria-visa/',
+  '/ar/blog/e-visa-algeria-tourism-2026/': '/ar/algeria-visa/',
   // Structure
   '/calendrier-prix/': '/vols/',
   '/calendrier-prix/paris-alger/': '/vols/paris-alger/',

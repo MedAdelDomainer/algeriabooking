@@ -1,0 +1,123 @@
+---
+import Base from '../../layouts/Base.astro';
+import FlightSearch from '../FlightSearch.astro';
+import AffBox from '../AffBox.astro';
+import Faq from '../Faq.astro';
+import Crumbs from '../Crumbs.astro';
+import { SITE, UI, PATHS, type Locale } from '../../data/i18n';
+import { ROUTES, MARKETS } from '../../data/places';
+import { CITIES } from '../../data/cities';
+import { routeData, airlineName, eur, fmtDate, shortMonth, monthName, updated } from '../../lib/prices';
+import { routeText } from '../../lib/routeText';
+import { flightSearchUrl, defaultDates } from '../../lib/links';
+import { routePath, destPath, type Entry } from '../../lib/registry';
+import { DESTS } from '../../data/places';
+
+const { entry, alternates } = Astro.props as { entry: Entry; alternates: Partial<Record<Locale, string>> };
+const L = entry.locale; const t = UI[L]; const P = (k: string) => PATHS[k][L];
+const r = ROUTES.find((x) => x.key === entry.ref)!;
+const data = routeData(r.key);
+const T = routeText(r, data, L);
+const o = r.o.name[L], d = r.d.name[L];
+const [d1, d2] = defaultDates();
+const sub = r.key.slice(0, 40);
+const main = data.deals[0] ? flightSearchUrl(r.o.code, r.d.code, data.deals[0].departure_at!, data.deals[0].return_at, 1, sub) : flightSearchUrl(r.o.code, r.d.code, d1, d2, 1, sub);
+const maxM = T.months.length ? Math.max(...T.months.map((m) => m.price)) : 0;
+const destObj = DESTS.find((x) => x.key === r.d.key);
+const city = destObj?.city ? CITIES.find((c) => c.key === destObj.city) : undefined;
+const crumbs = [{ name: t.home, path: P('home') }, { name: t.nav.flights, path: P('flights') }];
+if (destObj) crumbs.push({ name: { en: `Flights to ${d}`, fr: `Vols vers ${d}`, ar: `رحلات إلى ${d}` }[L], path: destPath(destObj, L) });
+crumbs.push({ name: `${o} – ${d}`, path: entry.path });
+const toSame = ROUTES.filter((x) => x.d.key === r.d.key && x.key !== r.key && x.out === r.out).slice(0, 12);
+const fromSame = ROUTES.filter((x) => x.o.key === r.o.key && x.key !== r.key && x.out === r.out);
+const L3 = (en: string, fr: string, ar: string) => ({ en, fr, ar }[L]);
+const jsonld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE + c.path })) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: T.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) },
+];
+const partners = r.out ? ['airalo', 'saily', 'gocity', 'radicalstorage'] : ['kiwitaxi', 'getrentacar', 'airalo', 'airhelp'];
+---
+<Base locale={L} title={T.title} description={T.description} path={entry.path} alternates={alternates} jsonld={jsonld}>
+  <section class="hero">
+    <div class="wrap">
+      <Crumbs items={crumbs} />
+      <h1>{T.h1}</h1>
+      <p class="lead">{T.lead}</p>
+      <FlightSearch locale={L} o={r.o.code} d={r.d.code} sub={sub} />
+    </div>
+  </section>
+
+  <section class="section"><div class="wrap g2">
+    <div>
+      <h2>{L3(`${o} to ${d}: key facts`, `${o} – ${d} : l'essentiel`, `${o} – ${d}: معلومات أساسية`)}</h2>
+      <table class="facts"><tbody>
+        <tr><th scope="row">{L3('Distance', 'Distance', 'المسافة')}</th><td>~{T.km} km</td></tr>
+        <tr><th scope="row">{L3('Flight time (direct)', 'Durée (vol direct)', 'مدة الرحلة المباشرة')}</th><td>{T.ft}{data.directMinutes ? '' : L3(' (estimate)', ' (estimation)', ' (تقدير)')}</td></tr>
+        <tr><th scope="row">{L3('Departure airports', 'Aéroports de départ', 'مطارات الانطلاق')}</th><td>{r.o.airports.map(([n, c]) => `${n} (${c})`).join(', ')}</td></tr>
+        <tr><th scope="row">{L3('Arrival airport', "Aéroport d'arrivée", 'مطار الوصول')}</th><td>{r.d.airports.map(([n, c]) => `${n} (${c})`).join(', ')}</td></tr>
+        <tr><th scope="row">{L3('Non-stop fares sold by', 'Vols directs vendus par', 'رحلات مباشرة لدى')}</th><td>{T.direct.length ? T.direct.join(', ') : L3('Check your dates — connections available', 'Selon les dates — vols avec escale disponibles', 'حسب التواريخ — رحلات بتوقف متاحة')}</td></tr>
+        {T.best && <tr><th scope="row">{L3('Cheapest month seen', 'Mois le moins cher', 'أرخص شهر')}</th><td>{monthName(T.best.month, L)} — {eur(T.best.price, L)}</td></tr>}
+        {T.comp && <tr><th scope="row">{L3('Delay compensation', 'Indemnisation retard', 'تعويض التأخير')}</th><td>{T.comp} {L3('per passenger', 'par passager', 'لكل مسافر')} (<a href={P('claim')}>{r.o.comp === 'uk' ? 'UK261' : 'EU261'}</a>)</td></tr>}
+        {!r.out && <tr><th scope="row">{L3('Visa', 'Visa', 'التأشيرة')}</th><td><a href={P('visa')}>{L3('Algeria visa requirements', "Visa pour l'Algérie", 'شروط تأشيرة الجزائر')}</a></td></tr>}
+      </tbody></table>
+    </div>
+    <div>
+      <h2>{L3('Cheapest dates found', 'Dates les moins chères', 'أرخص التواريخ')}</h2>
+      {data.deals.length ? (
+        <div class="table-wrap"><table class="deals">
+          <thead><tr><th>{L3('Depart', 'Aller', 'الذهاب')}</th><th>{L3('Return', 'Retour', 'العودة')}</th><th>{L3('Airline', 'Compagnie', 'الشركة')}</th><th>{L3('Stops', 'Escales', 'التوقف')}</th><th>{L3('Price', 'Prix', 'السعر')}</th><th></th></tr></thead>
+          <tbody>{data.deals.map((x) => (
+            <tr>
+              <td>{fmtDate(x.departure_at!, L)}</td>
+              <td>{x.return_at ? fmtDate(x.return_at, L) : L3('One way', 'Aller simple', 'ذهاب فقط')}</td>
+              <td>{airlineName(x.airline)}</td>
+              <td>{x.transfers === 0 ? L3('Direct', 'Direct', 'مباشر') : x.transfers ?? '—'}</td>
+              <td class="p">{eur(x.price, L)}</td>
+              <td><a href={flightSearchUrl(r.o.code, r.d.code, x.departure_at!, x.return_at, 1, sub)} rel="nofollow">{L3('Check', 'Voir', 'عرض')}</a></td>
+            </tr>
+          ))}</tbody>
+        </table></div>
+      ) : (
+        <p>{L3('Live fares load on the results page. Choose your dates above or use the button below to see the cheapest options for the coming weeks.', 'Les prix en direct s’affichent sur la page de résultats. Choisissez vos dates ci-dessus ou utilisez le bouton ci-dessous.', 'تظهر الأسعار المباشرة في صفحة النتائج. اختر تواريخك أعلاه أو استخدم الزر أدناه.')}</p>
+      )}
+      <p class="note">{L3('Prices per person found by travellers in recent days, cached', 'Prix par personne trouvés récemment par des voyageurs, mis en cache', 'أسعار للشخص الواحد وُجدت مؤخراً')}{updated(L) ? ` (${t.updatedPrices} ${updated(L)})` : ''}. {L3('Not guaranteed; they can change at any time.', 'Non garantis, ils peuvent changer à tout moment.', 'غير مضمونة وقد تتغير في أي وقت.')}</p>
+      <p><a class="btn" href={main} rel="nofollow">{L3(`See flights ${o} – ${d}`, `Voir les vols ${o} – ${d}`, `عرض رحلات ${o} – ${d}`)}</a></p>
+    </div>
+  </div></section>
+
+  {T.months.length > 2 && (
+    <section class="section alt"><div class="wrap">
+      <h2>{L3(`Lowest fare by month: ${o} to ${d}`, `Prix le plus bas par mois : ${o} – ${d}`, `أقل سعر حسب الشهر: ${o} – ${d}`)}</h2>
+      <div class="bars" role="list">{T.months.map((m) => (
+        <div class={`bar${T.best && m.month === T.best.month ? ' best' : ''}`} role="listitem">
+          <span>{shortMonth(m.month, L)}</span><span class="t"><i style={`width:${Math.max(8, Math.round((m.price / maxM) * 100))}%`}></i></span><b>{eur(m.price, L)}</b>
+        </div>
+      ))}</div>
+    </div></section>
+  )}
+
+  <section class="section"><div class="wrap g2">
+    <div class="prose">
+      <h2>{r.out ? L3(`Flying to ${d}`, `Voyager à ${d}`, `السفر إلى ${d}`) : L3(`Travelling to ${d}`, `Voyager à ${d}`, `السفر إلى ${d}`)}</h2>
+      {destObj && <p>{destObj.intro[L]}</p>}
+      {r.note && <p>{r.note[L]}</p>}
+      {T.marketPara && <p>{T.marketPara}</p>}
+      <ul>
+        {destObj && <li><a href={destPath(destObj, L)}>{L3(`All flights to ${d}`, `Tous les vols vers ${d}`, `كل الرحلات إلى ${d}`)} →</a></li>}
+        {city && <li><a href={`${P('hotels')}${city.slug[L]}/`}>{L3(`Where to stay in ${d}`, `Où dormir à ${d}`, `أين تقيم في ${d}`)} →</a></li>}
+        {!r.out && <li><a href={P('visa')}>{L3('Algeria visa guide', "Visa pour l'Algérie", 'دليل تأشيرة الجزائر')} →</a></li>}
+        <li><a href={P('deals')}>{t.nav.deals} →</a></li>
+      </ul>
+    </div>
+    <div>
+      <AffBox locale={L} programs={partners as any} title={r.out ? L3('Before you fly', 'Avant de partir', 'قبل السفر') : L3(`When you land in ${d}`, `À l'arrivée à ${d}`, `عند وصولك إلى ${d}`)} />
+    </div>
+  </div></section>
+
+  <section class="section alt"><div class="wrap prose"><Faq locale={L} items={T.faq} /></div></section>
+
+  <section class="section"><div class="wrap g2">
+    {toSame.length > 0 && <div><h2>{L3(`Other flights to ${d}`, `Autres vols vers ${d}`, `رحلات أخرى إلى ${d}`)}</h2><ul class="chips">{toSame.map((x) => <li><a href={routePath(x, L)}>{x.o.name[L]} – {d}</a></li>)}</ul></div>}
+    {fromSame.length > 0 && <div><h2>{L3(`More flights from ${o}`, `Autres vols depuis ${o}`, `رحلات أخرى من ${o}`)}</h2><ul class="chips">{fromSame.map((x) => <li><a href={routePath(x, L)}>{o} – {x.d.name[L]}</a></li>)}</ul></div>}
+  </div></section>
+</Base>

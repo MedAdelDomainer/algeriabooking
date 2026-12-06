@@ -1,4 +1,4 @@
-import { PROGRAMS, TP, type ProgramId } from '../data/affiliates';
+import { PROGRAMS, TP, WL, type ProgramId } from '../data/affiliates';
 
 /** Aviasales : format officiel de redirection TravelPayouts (p=4114 = Aviasales). */
 export function aviasalesLink(targetUrl = 'https://www.aviasales.com/', subId = '') {
@@ -14,6 +14,20 @@ export function aviasalesLink(targetUrl = 'https://www.aviasales.com/', subId = 
 export function aviasalesSearchUrl(o: string, d: string, depart: Date, ret?: Date, adults = 1) {
   const f = (x: Date) => String(x.getDate()).padStart(2, '0') + String(x.getMonth() + 1).padStart(2, '0');
   return `https://www.aviasales.com/search/${o}${f(depart)}${d}${ret ? f(ret) : ''}${adults}`;
+}
+
+const ddmmIso = (iso: string) => iso.slice(8, 10) + iso.slice(5, 7);
+/** Recherche de vols : White Label si active, sinon Aviasales via tp.media (dates ISO YYYY-MM-DD). */
+export function flightSearchUrl(o: string, d: string, dep: string, ret?: string | null, adults = 1, subId = 'site') {
+  const params = `${o}${ddmmIso(dep)}${d}${ret ? ddmmIso(ret) : ''}${adults}`;
+  if (WL.live) return `${WL.base}/?flightSearch=${params}`;
+  return aviasalesLink(`https://www.aviasales.com/search/${params}`, subId);
+}
+/** Dates par défaut : départ à J+42, retour une semaine après. */
+export function defaultDates(now = new Date()) {
+  const a = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 42));
+  const b = new Date(a.getTime() + 7 * 864e5);
+  return [a.toISOString().slice(0, 10), b.toISOString().slice(0, 10)];
 }
 
 export interface AffLink { href: string; tp: boolean; name: string }

@@ -1,0 +1,78 @@
+---
+import Base from '../../layouts/Base.astro';
+import FlightSearch from '../FlightSearch.astro';
+import AffBox from '../AffBox.astro';
+import Faq from '../Faq.astro';
+import Crumbs from '../Crumbs.astro';
+import { SITE, UI, PATHS, type Locale } from '../../data/i18n';
+import { ROUTES, DESTS, MARKETS } from '../../data/places';
+import { CITIES } from '../../data/cities';
+import { routeData, eur, updated } from '../../lib/prices';
+import { routePath, destPath, type Entry } from '../../lib/registry';
+
+const { entry, alternates } = Astro.props as { entry: Entry; alternates: Partial<Record<Locale, string>> };
+const L = entry.locale; const t = UI[L]; const P = (k: string) => PATHS[k][L];
+const D = DESTS.find((x) => x.key === entry.ref)!;
+const d = D.name[L];
+const L3 = (en: string, fr: string, ar: string) => ({ en, fr, ar }[L]);
+const routes = ROUTES.filter((r) => r.d.key === D.key && !r.out).map((r) => ({ r, m: routeData(r.key).minPrice }));
+const priced = routes.filter((x) => x.m).sort((a, b) => a.m! - b.m!);
+const min = priced[0]?.m ?? null;
+const city = D.city ? CITIES.find((c) => c.key === D.city) : undefined;
+const mp = min ? eur(min, L) : '';
+const title = L3(`Cheap Flights to ${d}, Algeria${mp ? ` from ${mp}` : ''} (${D.code})`, `Vols pas chers vers ${d}${mp ? ` dès ${mp}` : ''} (${D.code})`, `رحلات رخيصة إلى ${d}${mp ? ` ابتداءً من ${mp}` : ''}`);
+const description = L3(`Compare cheap flights to ${d} (${D.code}) from ${routes.length} cities in Europe, North America, the Gulf and Asia. Prices updated daily, airlines, tips and travel tools.`,
+  `Comparez les vols vers ${d} (${D.code}) depuis ${routes.length} villes : France, Europe, Amérique du Nord, Golfe et Asie. Prix mis à jour chaque jour, compagnies et conseils.`,
+  `قارن الرحلات إلى ${d} (${D.code}) من ${routes.length} مدينة في أوروبا وأمريكا الشمالية والخليج وآسيا. أسعار محدثة يومياً.`);
+const h1 = L3(`Flights to ${d}`, `Vols vers ${d}`, `رحلات إلى ${d}`);
+const crumbs = [{ name: t.home, path: P('home') }, { name: t.nav.flights, path: P('flights') }, { name: h1, path: entry.path }];
+const byMarket = Object.keys(MARKETS).map((m) => ({ m, items: routes.filter((x) => x.r.o.market === m) })).filter((g) => g.items.length);
+const faq = [
+  { q: L3(`Which airport serves ${d}?`, `Quel aéroport dessert ${d} ?`, `ما المطار الذي يخدم ${d}؟`), a: L3(`${d} is served by ${D.airports[0][0]} airport (${D.code}).`, `${d} est desservie par l'aéroport ${D.airports[0][0]} (${D.code}).`, `يخدم ${d} مطار ${D.airports[0][0]} (${D.code}).`) },
+  { q: L3(`What is the cheapest city to fly to ${d} from?`, `D'où le vol vers ${d} est-il le moins cher ?`, `من أين أرخص رحلة إلى ${d}؟`), a: priced[0] ? L3(`In our latest data, the lowest fare to ${d} was from ${priced[0].r.o.name.en}, from €${priced[0].m}. Prices change daily.`, `Dans nos dernières données, le tarif le plus bas vers ${d} partait de ${priced[0].r.o.name.fr}, dès ${priced[0].m} €. Les prix changent chaque jour.`, `أقل سعر إلى ${d} في بياناتنا الأخيرة كان من ${priced[0].r.o.name.ar} ابتداءً من ${priced[0].m} €.`) : L3('Fares from France, Spain and Turkey are often the lowest, but it depends on dates. Compare the routes below.', "Les tarifs depuis la France, l'Espagne et la Turquie sont souvent les plus bas, selon les dates. Comparez les lignes ci-dessous.", 'غالباً ما تكون الأسعار من فرنسا وإسبانيا وتركيا الأرخص حسب التواريخ.') },
+  { q: L3('Do I need a visa?', 'Faut-il un visa ?', 'هل أحتاج إلى تأشيرة؟'), a: L3(`Most foreign visitors need a visa for Algeria. See our <a href="${P('visa')}">Algeria visa guide</a>.`, `La plupart des visiteurs étrangers ont besoin d'un visa. Voir notre <a href="${P('visa')}">guide du visa</a>.`, `يحتاج معظم الزوار الأجانب إلى تأشيرة. اطلع على <a href="${P('visa')}">دليل التأشيرة</a>.`) },
+];
+const jsonld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE + c.path })) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) },
+];
+---
+<Base locale={L} title={title} description={description} path={entry.path} alternates={alternates} jsonld={jsonld}>
+  <section class="hero"><div class="wrap">
+    <Crumbs items={crumbs} />
+    <h1>{h1}</h1>
+    <p class="lead">{D.intro[L]}</p>
+    <FlightSearch locale={L} o="PAR" d={D.code} sub={'to-' + D.key} />
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    {priced.length > 0 && <>
+      <h2>{L3(`Cheapest routes to ${d}`, `Les lignes les moins chères vers ${d}`, `أرخص الخطوط إلى ${d}`)}</h2>
+      <div class="grid">{priced.slice(0, 8).map((x) => <a class="card" href={routePath(x.r, L)}><h3>{x.r.o.name[L]} → {d}</h3><p class="price">{t.fromP} <b>{eur(x.m!, L)}</b></p></a>)}</div>
+      <p class="note">{t.updatedPrices} {updated(L)}</p>
+    </>}
+    {byMarket.map((g) => <>
+      <h2>{MARKETS[g.m as keyof typeof MARKETS][L]}</h2>
+      <ul class="chips">{g.items.map((x) => <li><a href={routePath(x.r, L)}>{x.r.o.name[L]} – {d}{x.m ? ` · ${eur(x.m, L)}` : ''}</a></li>)}</ul>
+    </>)}
+  </div></section>
+
+  <section class="section alt"><div class="wrap g2">
+    <div class="prose">
+      <h2>{L3(`Plan your arrival in ${d}`, `Préparer votre arrivée à ${d}`, `جهّز وصولك إلى ${d}`)}</h2>
+      <ul>
+        <li><a href={P('visa')}>{t.nav.visa}</a></li>
+        <li><a href={P('transfer')}>{t.nav.transfer}</a> · <a href={P('car')}>{t.nav.car}</a> · <a href={P('esim')}>{t.nav.esim}</a></li>
+        {city && <li><a href={`${P('hotels')}${city.slug[L]}/`}>{L3(`Where to stay in ${d}`, `Où dormir à ${d}`, `أين تقيم في ${d}`)}</a></li>}
+        <li><a href={P('business')}>{t.nav.business}</a></li>
+      </ul>
+    </div>
+    <AffBox locale={L} programs={['kiwitaxi', 'getrentacar', 'airalo', 'saily']} title={L3('Book before you fly', 'Réservez avant de partir', 'احجز قبل السفر')} />
+  </div></section>
+
+  <section class="section"><div class="wrap prose">
+    <Faq locale={L} items={faq} />
+    <h2>{t.destinations}</h2>
+    <ul class="chips">{DESTS.filter((x) => x.key !== D.key).map((x) => <li><a href={destPath(x, L)}>{x.name[L]}</a></li>)}</ul>
+  </div></section>
+</Base>

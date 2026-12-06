@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import FlightSearch from '../FlightSearch.astro';
+import AffBox from '../AffBox.astro';
+import Crumbs from '../Crumbs.astro';
+import Cards from '../Cards.astro';
+import { SITE, UI, PATHS, type Locale } from '../../data/i18n';
+import { PAGES } from '../../data/pages';
+import { ROUTES, DESTS, MARKETS } from '../../data/places';
+import { routeData, eur } from '../../lib/prices';
+import { routePath, destPath, type Entry } from '../../lib/registry';
+
+const { entry, alternates } = Astro.props as { entry: Entry; alternates: Partial<Record<Locale, string>> };
+const L = entry.locale; const t = UI[L]; const P = (k: string) => PATHS[k][L];
+const page = PAGES.flights[L];
+const crumbs = [{ name: t.home, path: P('home') }, { name: page.h1, path: entry.path }];
+const jsonld = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE + c.path })) }];
+const chip = (r: (typeof ROUTES)[number]) => { const m = routeData(r.key).minPrice; return `${r.o.name[L]} – ${r.d.name[L]}${m ? ` · ${eur(m, L)}` : ''}`; };
+---
+<Base locale={L} title={page.title} description={page.description} path={entry.path} alternates={alternates} jsonld={jsonld}>
+  <section class="hero"><div class="wrap">
+    <Crumbs items={crumbs} />
+    <h1>{page.h1}</h1>
+    <p class="lead">{page.lead}</p>
+    <FlightSearch locale={L} sub="flights" />
+  </div></section>
+  <section class="section"><div class="wrap">
+    <h2 id="to">{t.destinations}</h2>
+    <Cards items={DESTS.map((d) => ({ href: destPath(d, L), title: { en: `Flights to ${d.name.en}`, fr: `Vols vers ${d.name.fr}`, ar: `رحلات إلى ${d.name.ar}` }[L], text: `${d.airports[0][0]} (${d.code})` }))} />
+    <h2 id="in">{t.inbound}</h2>
+    {Object.entries(MARKETS).map(([m, label]) => <>
+      <h3>{label[L]}</h3>
+      <ul class="chips">{ROUTES.filter((r) => !r.out && r.o.market === m).map((r) => <li><a href={routePath(r, L)}>{chip(r)}</a></li>)}</ul>
+    </>)}
+    <h2 id="out">{t.outbound}</h2>
+    <ul class="chips">{ROUTES.filter((r) => r.out).map((r) => <li><a href={routePath(r, L)}>{chip(r)}</a></li>)}</ul>
+  </div></section>
+  <section class="section alt"><div class="wrap"><article class="prose">
+    {page.html && <Fragment set:html={page.html} />}
+    <AffBox locale={L} programs={['aviasales', 'kiwi']} title={t.compare} />
+  </article></div></section>
+</Base>

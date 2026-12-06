@@ -14,7 +14,7 @@ export interface Route {
   out?: boolean;
 }
 
-export const ROUTES: Route[] = [
+export const LEGACY_ROUTES: Route[] = [
   {
     key: 'paris-alger', slug: { fr: 'paris-alger', en: 'paris-algiers', ar: 'paris-algiers' }, o: 'PAR', d: 'ALG', city: 'alger',
     from: { fr: 'Paris', en: 'Paris', ar: 'باريس' }, to: { fr: 'Alger', en: 'Algiers', ar: 'الجزائر العاصمة' },

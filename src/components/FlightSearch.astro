@@ -1,21 +1,16 @@
 ---
 import { UI, type Locale } from '../data/i18n';
-import { TP } from '../data/affiliates';
+import { TP, WL } from '../data/affiliates';
 import { aviasalesLink } from '../lib/links';
+import { ORIGINS, DESTS } from '../data/places';
 interface Props { locale: Locale; o?: string; d?: string; sub?: string }
 const { locale, o = 'PAR', d = 'ALG', sub = 'form' } = Astro.props;
 const t = UI[locale];
-const AIRPORTS: [string, string][] = [
-  ['PAR', 'Paris'], ['MRS', 'Marseille'], ['LYS', 'Lyon'], ['NCE', 'Nice'], ['TLS', 'Toulouse'], ['BOD', 'Bordeaux'], ['MPL', 'Montpellier'],
-  ['LIL', 'Lille'], ['MLH', 'Mulhouse/Bâle'], ['BRU', 'Bruxelles'], ['GVA', 'Genève'], ['LON', 'Londres'], ['MAD', 'Madrid'], ['BCN', 'Barcelone'],
-  ['FRA', 'Francfort'], ['ROM', 'Rome'], ['IST', 'Istanbul'], ['DXB', 'Dubaï'], ['DOH', 'Doha'], ['JED', 'Djeddah'], ['MED', 'Médine'],
-  ['TUN', 'Tunis'], ['CMN', 'Casablanca'], ['CAI', 'Le Caire'], ['YMQ', 'Montréal'],
-  ['ALG', 'Alger'], ['ORN', 'Oran'], ['CZL', 'Constantine'], ['AAE', 'Annaba'], ['TLM', 'Tlemcen'], ['BJA', 'Béjaïa'], ['QSF', 'Sétif'],
-  ['BLJ', 'Batna'], ['GJL', 'Jijel'], ['CFK', 'Chlef'], ['BSK', 'Biskra'], ['GHA', 'Ghardaïa'], ['HME', 'Hassi Messaoud'], ['TMR', 'Tamanrasset'], ['DJG', 'Djanet'],
-];
+const EXTRA: [string, string][] = [['GJL', 'Jijel'], ['BLJ', 'Batna'], ['BSK', 'Biskra'], ['GHA', 'Ghardaïa'], ['ELU', 'El Oued'], ['TMR', 'Tamanrasset'], ['DJG', 'Djanet'], ['TMX', 'Timimoun'], ['CFK', 'Chlef'], ['MED', 'Medina'], ['NYC', 'New York']];
+const AIRPORTS: [string, string][] = [...ORIGINS, ...DESTS].map((x) => [x.code, x.name[locale]] as [string, string]).concat(EXTRA);
 const fallback = aviasalesLink('https://www.aviasales.com/', sub);
 ---
-<form class="search" data-fs data-marker={TP.marker} data-trs={TP.trs} data-sub={sub} action={fallback} method="get" target="_blank">
+<form class="search" data-fs data-marker={TP.marker} data-trs={TP.trs} data-sub={sub} data-wl={WL.live ? WL.base : ""} action={fallback} method="get">
   <div><label for={`o-${sub}`}>{t.from}</label>
     <input id={`o-${sub}`} name="o" list="ab-airports" value={o} maxlength="40" autocomplete="off" required /></div>
   <div><label for={`d-${sub}`}>{t.to}</label>
@@ -39,12 +34,13 @@ const fallback = aviasalesLink('https://www.aviasales.com/', sub);
       e.preventDefault();
       const v = (n: string) => (f.elements.namedItem(n) as HTMLInputElement).value;
       const path = code(v('o')) + ddmm(v('dd')) + code(v('d')) + (v('rd') ? ddmm(v('rd')) : '') + v('p');
+      if (f.dataset.wl) { window.location.href = f.dataset.wl + '/?flightSearch=' + path; return; }
       const u = new URL('https://tp.media/r');
       u.searchParams.set('marker', f.dataset.marker + '.' + f.dataset.sub);
       u.searchParams.set('trs', f.dataset.trs!);
       u.searchParams.set('p', '4114');
       u.searchParams.set('u', 'https://www.aviasales.com/search/' + path);
-      window.open(u.toString(), '_blank', 'noopener');
+      window.location.href = u.toString();
     });
   });
 </script>

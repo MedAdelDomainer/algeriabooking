@@ -20,6 +20,22 @@ const unesc = (s) => s.replace(/&amp;/g, '&');
 const esc = (s) => s.replace(/&/g, '&amp;');
 const all = new Set();
 
+// 0) liens internes pointant vers une page de redirection → cible finale
+const redirect = new Map();
+for (const f of files) {
+  const h = readFileSync(f, 'utf8');
+  const m = h.match(/http-equiv="refresh" content="0;url=([^"]+)"/);
+  if (m) redirect.set('/' + f.slice(DIST.length + 1).replace(/index\.html$/, ''), m[1]);
+}
+let fixed = 0;
+for (const f of files) {
+  const h = readFileSync(f, 'utf8');
+  if (h.includes('http-equiv="refresh"')) continue;
+  const out = h.replace(/href="(\/[^"#?]*)([#?][^"]*)?"/g, (m, p, rest = '') => { const t = redirect.get(p); if (!t) return m; fixed++; return `href="${t}${rest}"`; });
+  if (out !== h) writeFileSync(f, out);
+}
+console.log(`[tp-links] ${redirect.size} redirections, ${fixed} liens internes corrigés`);
+
 // A) marquage
 for (const f of files) {
   let html = readFileSync(f, 'utf8');

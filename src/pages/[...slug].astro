@@ -6,7 +6,14 @@ import AffBox from '../components/AffBox.astro';
 import Faq from '../components/Faq.astro';
 import { buildRegistry, alternatesFor, getPosts, postPath, type Entry } from '../lib/registry';
 import { SITE, BRAND, UI, PATHS, type Locale } from '../data/i18n';
-import { ROUTES } from '../data/routes';
+import { ROUTES } from '../data/places';
+import HomeView from '../components/views/HomeView.astro';
+import FlightsView from '../components/views/FlightsView.astro';
+import RouteView from '../components/views/RouteView.astro';
+import DestView from '../components/views/DestView.astro';
+import DealsView from '../components/views/DealsView.astro';
+import RedirectView from '../components/views/RedirectView.astro';
+import { routePath } from '../lib/registry';
 import { CITIES } from '../data/cities';
 import { SERVICES } from '../data/services';
 import { PAGES, PUBLISHER, EMAIL } from '../data/pages';
@@ -34,7 +41,8 @@ let crumbs: { name: string; path: string }[] = [{ name: t.home, path: P('home') 
 let faq: { q: string; a: string }[] = [];
 const jsonld: object[] = [];
 
-const route = entry.kind === 'route' ? ROUTES.find((r) => r.key === entry.ref)! : undefined;
+const VIEWS: Record<string, any> = { home: HomeView, flights: FlightsView, route: RouteView, dest: DestView, deals: DealsView };
+const View = VIEWS[entry.kind];
 const city = entry.kind === 'city' ? CITIES.find((c) => c.key === entry.ref)! : undefined;
 const service = entry.kind === 'service' ? SERVICES.find((s) => s.key === entry.ref)! : undefined;
 const sc = service?.content[L];
@@ -46,31 +54,6 @@ let readMin = 0;
 if (page) ({ title, description, h1, lead } = page);
 if (sc) { ({ title, description, h1, lead } = sc); faq = sc.faq; crumbs.push({ name: sc.h1, path: entry.path }); }
 
-if (route) {
-  const f = route.from[L], to = route.to[L];
-  title = { fr: `Vol ${f}–${to} pas cher : prix et compagnies 2026`, en: `Cheap flights ${f} to ${to}: prices & airlines 2026`, ar: `رحلات ${f} – ${to} بأسعار رخيصة: الأسعار وشركات الطيران 2026` }[L];
-  description = { fr: `Comparez les vols ${f}–${to} (${route.o}–${route.d}) : compagnies, durée (${route.duration}), meilleure période pour réserver et astuces pour payer moins cher.`, en: `Compare ${f}–${to} (${route.o}–${route.d}) flights: airlines, flight time (${route.duration}), best time to book and money-saving tips.`, ar: `قارن رحلات ${f} – ${to} (${route.o}–${route.d}): شركات الطيران، مدة الرحلة (${route.duration})، أفضل وقت للحجز ونصائح للتوفير.` }[L];
-  h1 = { fr: `Vols ${f} – ${to}`, en: `Flights ${f} – ${to}`, ar: `رحلات ${f} – ${to}` }[L];
-  lead = { fr: `Trouvez le billet le moins cher entre ${f} et ${to} en comparant toutes les compagnies et agences en ligne.`, en: `Find the cheapest ticket between ${f} and ${to} across all airlines and online agencies.`, ar: `اعثر على أرخص تذكرة بين ${f} و${to} بمقارنة كل شركات الطيران والوكالات.` }[L];
-  crumbs.push({ name: t.nav.flights, path: P('flights') }, { name: `${f} – ${to}`, path: entry.path });
-  faq = {
-    fr: [
-      { q: `Combien de temps dure un vol ${f}–${to} ?`, a: `Environ ${route.duration} en vol direct. Avec escale, comptez davantage selon la correspondance.` },
-      { q: `Quelles compagnies desservent ${f}–${to} ?`, a: `${route.airlines}. Le comparateur affiche toutes les compagnies qui opèrent la ligne aux dates choisies.` },
-      route.out
-        ? { q: `Peut-on payer un billet ${f}–${to} avec une carte algérienne ?`, a: "Les sites de réservation internationaux demandent en général une carte Visa ou Mastercard internationale ; les cartes CIB et Edahabia ne sont habituellement pas acceptées." }
-        : { q: `Quand réserver un vol ${f}–${to} pour l'été ?`, a: "Idéalement 3 à 4 mois à l'avance : la demande de la diaspora fait monter les prix dès le printemps." },
-    ],
-    en: [
-      { q: `How long is a ${f}–${to} flight?`, a: `About ${route.duration} non-stop.` },
-      { q: `Which airlines fly ${f}–${to}?`, a: `${route.airlines}. The search shows every airline on your dates.` },
-    ],
-    ar: [
-      { q: `كم تستغرق رحلة ${f} – ${to}؟`, a: `حوالي ${route.duration} في رحلة مباشرة.` },
-      { q: `ما شركات الطيران على هذا الخط؟`, a: `${route.airlines}.` },
-    ],
-  }[L];
-}
 if (city) {
   const n = city.name[L];
   title = { fr: `Hôtels à ${n} : où dormir et meilleurs quartiers (2026)`, en: `Hotels in ${n}: where to stay & best areas (2026)`, ar: `فنادق ${n}: أين تقيم وأفضل الأحياء (2026)` }[L];
@@ -79,7 +62,7 @@ if (city) {
   lead = city.intro[L];
   crumbs.push({ name: t.nav.hotels, path: P('hotels') }, { name: n, path: entry.path });
 }
-if (entry.kind === 'flights' || entry.kind === 'hotels' || entry.kind === 'blog') crumbs.push({ name: h1, path: entry.path });
+if (entry.kind === 'hotels' || entry.kind === 'blog') crumbs.push({ name: h1, path: entry.path });
 if (entry.kind === 'page' || entry.kind === 'contact') crumbs.push({ name: h1, path: entry.path });
 if (post) {
   ({ title, description } = post.data); h1 = post.data.title; faq = post.data.faq;
@@ -100,120 +83,24 @@ if (entry.kind === 'home') {
 if (faq.length) jsonld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) });
 
 const svcCards = SERVICES.map((s) => ({ href: P(s.key), title: s.content[L].h1, text: s.content[L].description }));
-const toCard = (r: typeof ROUTES[number]) => ({ href: `${P('flights')}${r.slug[L]}/`, title: `${r.from[L]} – ${r.to[L]}`, text: `${r.o} → ${r.d} · ${r.duration}` });
-const inCards = ROUTES.filter((r) => !r.out).map(toCard);
-const outCards = ROUTES.filter((r) => r.out).map(toCard);
-const routeCards = ROUTES.map((r) => ({ href: `${P('flights')}${r.slug[L]}/`, title: `${r.from[L]} – ${r.to[L]}`, text: `${r.o} → ${r.d} · ${r.duration}` }));
 const cityCards = CITIES.map((c) => ({ href: `${P('hotels')}${c.slug[L]}/`, title: c.name[L], text: c.intro[L].slice(0, 110) + '…' }));
 const postCards = (list: typeof posts) => list.map((p) => ({ href: postPath(p), title: p.data.title, text: p.data.description }));
 const related = post ? posts.filter((p) => p.id !== post.id && p.data.category === post.data.category).slice(0, 3)
   : posts.filter((p) => service && p.data.programs.some((x) => service.programs.includes(x as any))).slice(0, 3);
-const AUD = {
-  fr: [
-    { t: 'Diaspora', d: "Rentrer au pays au meilleur prix : vols, bagages, voiture, retard de vol.", h: '/blog/voyage-algerie-diaspora/' },
-    { t: "Algériens vers l'étranger", d: 'Tunisie, Istanbul, Dubaï, Omra, Paris : vols au départ d\'Algérie et formalités.', h: '/vols/#out' },
-    { t: 'Touristes', d: "Visa, Sahara, sites romains, villes : découvrir l'Algérie.", h: '/blog/tourisme-local-algerie/' },
-    { t: "Voyageurs d'affaires", d: 'Alger, Oran, Hassi Messaoud : vols, hôtels, chauffeurs, eSIM.', h: '/voyage-affaires/' },
-  ],
-  en: [
-    { t: 'Diaspora', d: 'Fly home for less: flights, baggage, car, delay compensation.', h: '/en/blog/cheap-flights-algeria-2026/' },
-    { t: 'Algerians abroad', d: 'Tunisia, Istanbul, Dubai, Umrah, Paris: flights from Algeria.', h: '/en/flights/#out' },
-    { t: 'Tourists', d: 'Visa, Sahara, Roman ruins and cities.', h: '/en/blog/discover-algeria-foreign-tourists-2026/' },
-    { t: 'Business travellers', d: 'Algiers, Oran, Hassi Messaoud: flights, hotels, drivers.', h: '/en/business-travel/' },
-  ],
-  ar: [
-    { t: 'الجالية', d: 'العودة إلى الوطن بأفضل سعر: رحلات، أمتعة، سيارة، تعويض التأخير.', h: '/ar/blog/cheap-flights-algeria-2026/' },
-    { t: 'الجزائريون نحو الخارج', d: 'تونس، إسطنبول، دبي، العمرة، باريس: رحلات من الجزائر.', h: '/ar/flights/#out' },
-    { t: 'السياح', d: 'التأشيرة، الصحراء، الآثار الرومانية والمدن.', h: '/ar/blog/algerian-sahara-adventure-2026/' },
-    { t: 'رجال الأعمال', d: 'العاصمة، وهران، حاسي مسعود: رحلات، فنادق، سائقون.', h: '/ar/business-travel/' },
-  ],
-}[L];
 const hotelLinks = [aff('tripcom'), aff('booking')].filter(Boolean);
 ---
+{entry.kind === 'redirect' ? <RedirectView to={entry.to} /> : View ? <View entry={entry} alternates={alternates} /> : (
 <Base locale={L} title={title} description={description} path={entry.path} alternates={alternates} jsonld={jsonld} ogType={post ? 'article' : 'website'}>
   <section class="hero">
     <div class="wrap">
-      {entry.kind !== 'home' && (
+      {(
         <nav class="crumbs" aria-label="breadcrumb">{crumbs.map((c, i) => i < crumbs.length - 1 ? <><a href={c.path}>{c.name}</a> › </> : <span>{c.name}</span>)}</nav>
       )}
       <h1>{h1}</h1>
       {lead && <p class="lead">{lead}</p>}
       {post && <p class="lead" style="font-size:.9rem">{t.updated} {fmtDate(post.data.updated ?? post.data.date)} · {readMin} {t.minutes}</p>}
-      {(entry.kind === 'home' || entry.kind === 'flights') && <FlightSearch locale={L} sub={entry.kind} />}
-      {route && <FlightSearch locale={L} o={route.o} d={route.d} sub={route.key} />}
     </div>
   </section>
-
-  {entry.kind === 'home' && (
-    <>
-      <section class="section"><div class="wrap">
-        <h2>{t.forWho}</h2>
-        <div class="grid">{AUD.map((a) => <a class="card" href={a.h}><h3>{a.t}</h3><p>{a.d}</p></a>)}</div>
-      </div></section>
-      <section class="section alt"><div class="wrap">
-        <h2>{t.services}</h2>
-        <div class="grid">{svcCards.map((c) => <a class="card" href={c.href}><h3>{c.title}</h3><p>{c.text}</p></a>)}</div>
-      </div></section>
-      <section class="section"><div class="wrap">
-        <h2>{t.inbound}</h2>
-        <div class="grid">{inCards.map((c) => <a class="card" href={c.href}><h3>{c.title}</h3><p>{c.text}</p></a>)}</div>
-        <h2 style="margin-top:28px">{t.outbound}</h2>
-        <div class="grid">{outCards.map((c) => <a class="card" href={c.href}><h3>{c.title}</h3><p>{c.text}</p></a>)}</div>
-      </div></section>
-      <section class="section"><div class="wrap">
-        <h2>{t.nav.hotels}</h2>
-        <div class="grid">{cityCards.map((c) => <a class="card" href={c.href}><h3>{c.title}</h3><p>{c.text}</p></a>)}</div>
-      </div></section>
-      {posts.length > 0 && <section class="section alt"><div class="wrap">
-        <h2>{t.nav.blog}</h2>
-        <div class="grid">{postCards(posts.slice(0, 6)).map((c) => <a class="card" href={c.href}><h3>{c.title}</h3><p>{c.text}</p></a>)}</div>
-        <p><a href={P('blog')}>{t.allGuides} →</a></p>
-      </div></section>}
-    </>
-  )}
-
-  {entry.kind === 'flights' && page && (
-    <div class="wrap"><article class="prose">
-      <h2 id="in">{t.inbound}</h2>
-      <div class="grid">{inCards.map((c) => <a class="card" href={c.href}><h3>{c.title}</h3><p>{c.text}</p></a>)}</div>
-      <h2 id="out">{t.outbound}</h2>
-      <div class="grid">{outCards.map((c) => <a class="card" href={c.href}><h3>{c.title}</h3><p>{c.text}</p></a>)}</div>
-      <Fragment set:html={page.html} />
-      <AffBox locale={L} programs={['aviasales', 'kiwi']} title={t.compare} />
-    </article></div>
-  )}
-
-  {route && (
-    <div class="wrap"><article class="prose">
-      <table>
-        <tbody>
-          <tr><th>{{ fr: 'Aéroports', en: 'Airports', ar: 'المطارات' }[L]}</th><td>{route.o} → {route.d}</td></tr>
-          <tr><th>{{ fr: 'Durée (vol direct)', en: 'Non-stop flight time', ar: 'مدة الرحلة المباشرة' }[L]}</th><td>~{route.duration}</td></tr>
-          <tr><th>{{ fr: 'Compagnies', en: 'Airlines', ar: 'شركات الطيران' }[L]}</th><td>{route.airlines}</td></tr>
-        </tbody>
-      </table>
-      <h2>{{ fr: `Bien choisir son vol ${route.from.fr}–${route.to.fr}`, en: 'Choosing your flight', ar: 'كيف تختار رحلتك' }[L]}</h2>
-      <p>{route.note[L]}</p>
-      <AffBox locale={L} programs={['aviasales', 'kiwi']} title={t.compare} />
-      <h2>{{ fr: route.out ? 'Préparer le voyage' : 'Après le vol', en: route.out ? 'Plan your trip' : 'After you land', ar: route.out ? 'جهّز رحلتك' : 'بعد الوصول' }[L]}</h2>
-      {route.out ? (
-      <ul>
-        <li><a href={P('esim')}>{t.nav.esim}</a> · <a href={P('activities')}>{t.nav.activities}</a> · <a href={P('business')}>{t.nav.business}</a></li>
-        {route.key === 'alger-djeddah' && L === 'fr' && <li><a href="/blog/hajj-omra-algerie-guide-2026/">Guide Omra et Hajj</a></li>}
-        <li><a href={P('flights') + '#out'}>{t.outbound}</a></li>
-      </ul>
-      ) : (
-      <ul>
-        <li><a href={P('transfer')}>{t.nav.transfer}</a> · <a href={P('car')}>{t.nav.car}</a> · <a href={P('esim')}>{t.nav.esim}</a></li>
-        {route.city && <li><a href={`${P('hotels')}${CITIES.find((c) => c.key === route.city)!.slug[L]}/`}>{t.nav.hotels} — {route.to[L]}</a></li>}
-        <li><a href={P('claim')}>{{ fr: 'Vol retardé de plus de 3 h ? Jusqu\'à 250 € par passager', en: 'Delayed 3+ hours? Up to €250 per passenger', ar: 'تأخرت رحلتك أكثر من 3 ساعات؟ حتى 250 يورو' }[L]}</a></li>
-      </ul>
-      )}
-      <Faq locale={L} items={faq} />
-      <h2>{t.routes}</h2>
-      <div class="grid">{(route.out ? outCards : inCards).filter((c) => c.href !== entry.path).slice(0, 6).map((c) => <a class="card" href={c.href}><h3>{c.title}</h3><p>{c.text}</p></a>)}</div>
-    </article></div>
-  )}
 
   {entry.kind === 'hotels' && page && (
     <div class="wrap"><article class="prose">
@@ -234,7 +121,7 @@ const hotelLinks = [aff('tripcom'), aff('booking')].filter(Boolean);
       <ul>
         <li><a href={P('transfer')}>{t.nav.transfer} ({city.iata})</a></li>
         <li><a href={P('car')}>{t.nav.car}</a></li>
-        {ROUTES.filter((r) => r.city === city.key).map((r) => <li><a href={`${P('flights')}${r.slug[L]}/`}>{t.nav.flights} {r.from[L]} – {r.to[L]}</a></li>)}
+        {ROUTES.filter((r) => !r.out && (r.d as any).city === city.key).slice(0, 8).map((r) => <li><a href={routePath(r, L)}>{t.nav.flights} {r.o.name[L]} – {r.d.name[L]}</a></li>)}
       </ul>
       <h2>{t.cities}</h2>
       <div class="grid">{cityCards.filter((c) => c.href !== entry.path).map((c) => <a class="card" href={c.href}><h3>{c.title}</h3><p>{c.text}</p></a>)}</div>
@@ -288,3 +175,4 @@ const hotelLinks = [aff('tripcom'), aff('booking')].filter(Boolean);
     </article></div>
   )}
 </Base>
+)}

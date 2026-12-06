@@ -1,0 +1,85 @@
+---
+import Base from '../../layouts/Base.astro';
+import FlightSearch from '../FlightSearch.astro';
+import Cards from '../Cards.astro';
+import { SITE, BRAND, UI, PATHS, type Locale } from '../../data/i18n';
+import { PAGES } from '../../data/pages';
+import { SERVICES } from '../../data/services';
+import { ROUTES, DESTS, MARKETS } from '../../data/places';
+import { routeData, eur, updated } from '../../lib/prices';
+import { routePath, destPath, getPosts, postPath, type Entry } from '../../lib/registry';
+
+const { entry, alternates } = Astro.props as { entry: Entry; alternates: Partial<Record<Locale, string>> };
+const L = entry.locale; const t = UI[L]; const P = (k: string) => PATHS[k][L];
+const L3 = (en: string, fr: string, ar: string) => ({ en, fr, ar }[L]);
+const page = PAGES.home[L];
+const posts = (await getPosts(L)).slice(0, 6);
+const inbound = ROUTES.filter((r) => !r.out);
+const priced = inbound.map((r) => ({ r, m: routeData(r.key).minPrice })).filter((x) => x.m).sort((a, b) => a.m! - b.m!);
+const POPULAR = ['paris-to-algiers', 'london-to-algiers', 'marseille-to-oran', 'montreal-to-algiers', 'istanbul-to-algiers', 'dubai-to-algiers', 'brussels-to-algiers', 'lyon-to-constantine'];
+const dealCards = (priced.length >= 4 ? priced.slice(0, 8).map((x) => x.r) : POPULAR.map((k) => ROUTES.find((r) => r.key === k)!))
+  .map((r) => { const m = routeData(r.key).minPrice; return { href: routePath(r, L), title: `${r.o.name[L]} → ${r.d.name[L]}`, text: m ? `${t.fromP} ${eur(m, L)}` : `${r.o.code} → ${r.d.code}` }; });
+const AUD = [
+  { title: L3('Tourists', 'Touristes', 'السياح'), text: L3('Visa, the Sahara, Roman cities, the Casbah: everything to plan a first trip to Algeria.', "Visa, Sahara, cités romaines, Casbah : tout pour préparer un premier voyage en Algérie.", 'التأشيرة، الصحراء، المدن الرومانية، القصبة: كل ما تحتاجه لرحلتك الأولى.'), href: P('visa') },
+  { title: L3('Business travellers', "Voyageurs d'affaires", 'رجال الأعمال'), text: L3('Algiers, Oran, Hassi Messaoud: flights, business hotels, drivers and connectivity.', 'Alger, Oran, Hassi Messaoud : vols, hôtels d’affaires, chauffeurs et connexion.', 'العاصمة، وهران، حاسي مسعود: رحلات وفنادق أعمال وسائقون.'), href: P('business') },
+  { title: L3('Algerian diaspora', 'Diaspora algérienne', 'الجالية الجزائرية'), text: L3('Fly home for less: cheapest dates, baggage, car hire and delay compensation.', 'Rentrer au pays moins cher : meilleures dates, bagages, voiture et indemnisation.', 'العودة إلى الوطن بأقل تكلفة: أفضل التواريخ والأمتعة والسيارة والتعويض.'), href: P('deals') },
+];
+const TOOLS = ['visa', 'hotels', 'car', 'transfer', 'esim', 'claim', 'insurance', 'activities'].map((k) => {
+  const s = SERVICES.find((x) => x.key === k);
+  return { href: P(k), title: s ? s.content[L].h1 : (PAGES[k]?.[L]?.h1 ?? t.nav[k as keyof typeof t.nav]), text: s ? s.content[L].description : PAGES[k]?.[L]?.description };
+});
+const jsonld = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND, url: SITE + P('home'), inLanguage: L },
+  { '@context': 'https://schema.org', '@type': 'Organization', name: BRAND, url: SITE, logo: SITE + '/favicon.svg', email: 'contact@algeriabooking.com' },
+];
+---
+<Base locale={L} title={page.title} description={page.description} path={entry.path} alternates={alternates} jsonld={jsonld}>
+  <section class="hero home"><div class="wrap">
+    <p class="kicker">{L3('The Algeria travel platform', "La plateforme du voyage en Algérie", 'منصة السفر إلى الجزائر')}</p>
+    <h1>{page.h1}</h1>
+    <p class="lead">{page.lead}</p>
+    <FlightSearch locale={L} sub="home" />
+    <ul class="trust">
+      <li>{L3('Hundreds of airlines & agents compared', "Des centaines de compagnies et d'agences comparées", 'مقارنة مئات الشركات والوكالات')}</li>
+      <li>{L3('Prices refreshed every day', 'Prix mis à jour chaque jour', 'أسعار محدثة يومياً')}</li>
+      <li>{L3('Book directly with the provider', 'Réservation directe chez le vendeur', 'الحجز مباشرة لدى البائع')}</li>
+    </ul>
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <h2>{priced.length >= 4 ? t.cheapest : L3('Popular flights to Algeria', "Vols populaires vers l'Algérie", 'رحلات شائعة إلى الجزائر')}</h2>
+    <Cards items={dealCards} />
+    <p class="note">{updated(L) ? `${t.updatedPrices} ${updated(L)} · ` : ''}<a href={P('deals')}>{L3('All deals', 'Toutes les promos', 'كل العروض')} →</a></p>
+  </div></section>
+
+  <section class="section alt"><div class="wrap">
+    <h2>{t.forWho}</h2>
+    <Cards items={AUD} />
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <h2>{t.tools}</h2>
+    <Cards items={TOOLS} />
+  </div></section>
+
+  <section class="section alt"><div class="wrap">
+    <h2>{t.destinations}</h2>
+    <Cards items={DESTS.map((d) => { const ms = inbound.filter((r) => r.d.key === d.key).map((r) => routeData(r.key).minPrice).filter(Boolean) as number[]; return { href: destPath(d, L), title: d.name[L], text: ms.length ? `${t.fromP} ${eur(Math.min(...ms), L)}` : d.intro[L].split(/[.:]/)[0] }; })} />
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <h2>{t.markets}</h2>
+    {Object.entries(MARKETS).map(([m, label]) => <>
+      <h3>{label[L]}</h3>
+      <ul class="chips">{inbound.filter((r) => r.o.market === m).map((r) => <li><a href={routePath(r, L)}>{r.o.name[L]} – {r.d.name[L]}</a></li>)}</ul>
+    </>)}
+    <h3>{t.outbound}</h3>
+    <ul class="chips">{ROUTES.filter((r) => r.out).map((r) => <li><a href={routePath(r, L)}>{r.o.name[L]} – {r.d.name[L]}</a></li>)}</ul>
+  </div></section>
+
+  {posts.length > 0 && <section class="section alt"><div class="wrap">
+    <h2>{t.nav.blog}</h2>
+    <Cards items={posts.map((p) => ({ href: postPath(p), title: p.data.title, text: p.data.description }))} />
+    <p><a href={P('blog')}>{t.allGuides} →</a></p>
+  </div></section>}
+</Base>

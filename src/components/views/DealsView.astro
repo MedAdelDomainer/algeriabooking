@@ -1,0 +1,58 @@
+---
+import Base from '../../layouts/Base.astro';
+import FlightSearch from '../FlightSearch.astro';
+import Crumbs from '../Crumbs.astro';
+import { SITE, UI, PATHS, type Locale } from '../../data/i18n';
+import { ROUTES, MARKETS } from '../../data/places';
+import { routeData, eur, fmtDate, airlineName, updated } from '../../lib/prices';
+import { routePath, type Entry } from '../../lib/registry';
+import { flightSearchUrl } from '../../lib/links';
+
+const { entry, alternates } = Astro.props as { entry: Entry; alternates: Partial<Record<Locale, string>> };
+const L = entry.locale; const t = UI[L]; const P = (k: string) => PATHS[k][L];
+const L3 = (en: string, fr: string, ar: string) => ({ en, fr, ar }[L]);
+const rows = ROUTES.filter((r) => !r.out).map((r) => ({ r, data: routeData(r.key) })).filter((x) => x.data.deals.length || x.data.minPrice);
+const best = rows.map((x) => ({ ...x, deal: x.data.deals[0] })).filter((x) => x.deal).sort((a, b) => a.deal.price - b.deal.price);
+const title = L3('Flight Deals to Algeria – Cheapest Fares Updated Daily', "Promos vols vers l'Algérie : les prix les plus bas du jour", 'عروض الطيران إلى الجزائر: أرخص الأسعار يومياً');
+const description = L3('The cheapest flights to Algiers, Oran, Constantine and the rest of Algeria from Europe, North America, the Gulf and Asia, refreshed every day.', "Les billets les moins chers vers Alger, Oran, Constantine et toute l'Algérie depuis la France, l'Europe, l'Amérique du Nord et le Golfe, mis à jour chaque jour.", 'أرخص التذاكر إلى الجزائر العاصمة ووهران وقسنطينة وباقي الجزائر من أوروبا وأمريكا والخليج، محدثة يومياً.');
+const h1 = L3('Flight deals to Algeria', "Promos vols vers l'Algérie", 'عروض الطيران إلى الجزائر');
+const crumbs = [{ name: t.home, path: P('home') }, { name: h1, path: entry.path }];
+const jsonld = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE + c.path })) }];
+---
+<Base locale={L} title={title} description={description} path={entry.path} alternates={alternates} jsonld={jsonld}>
+  <section class="hero"><div class="wrap">
+    <Crumbs items={crumbs} />
+    <h1>{h1}</h1>
+    <p class="lead">{L3('The lowest fares found by travellers in the last few days, for every route to Algeria we track. Updated every night.', "Les prix les plus bas trouvés ces derniers jours sur toutes les lignes vers l'Algérie que nous suivons. Mis à jour chaque nuit.", 'أقل الأسعار التي وجدها المسافرون في الأيام الأخيرة لكل الخطوط إلى الجزائر. تحديث كل ليلة.')}</p>
+    <FlightSearch locale={L} sub="deals" />
+  </div></section>
+  <section class="section"><div class="wrap">
+    {best.length ? (
+      <>
+        <h2>{L3('Top deals right now', 'Meilleures offres du moment', 'أفضل العروض الآن')}</h2>
+        <div class="table-wrap"><table class="deals">
+          <thead><tr><th>{L3('Route', 'Ligne', 'الخط')}</th><th>{L3('Depart', 'Aller', 'الذهاب')}</th><th>{L3('Return', 'Retour', 'العودة')}</th><th>{L3('Airline', 'Compagnie', 'الشركة')}</th><th>{L3('Price', 'Prix', 'السعر')}</th><th></th></tr></thead>
+          <tbody>{best.slice(0, 40).map((x) => (
+            <tr>
+              <td><a href={routePath(x.r, L)}>{x.r.o.name[L]} → {x.r.d.name[L]}</a></td>
+              <td>{x.deal.departure_at ? fmtDate(x.deal.departure_at, L) : '—'}</td>
+              <td>{x.deal.return_at ? fmtDate(x.deal.return_at, L) : L3('One way', 'Aller simple', 'ذهاب فقط')}</td>
+              <td>{airlineName(x.deal.airline)}</td>
+              <td class="p">{eur(x.deal.price, L)}</td>
+              <td>{x.deal.departure_at && <a href={flightSearchUrl(x.r.o.code, x.r.d.code, x.deal.departure_at, x.deal.return_at, 1, 'deals')} rel="nofollow">{L3('Book', 'Réserver', 'احجز')}</a>}</td>
+            </tr>
+          ))}</tbody>
+        </table></div>
+        <p class="note">{t.updatedPrices} {updated(L)}. {L3('Prices per person, not guaranteed.', 'Prix par personne, non garantis.', 'الأسعار للشخص الواحد وغير مضمونة.')}</p>
+      </>
+    ) : (
+      <p>{L3('Our deal feed refreshes every night. Meanwhile, browse all routes below or run a search.', 'Le flux des promos se met à jour chaque nuit. En attendant, parcourez les lignes ci-dessous ou lancez une recherche.', 'تُحدَّث العروض كل ليلة. في الأثناء تصفح الخطوط أدناه.')}</p>
+    )}
+    {Object.entries(MARKETS).map(([m, label]) => (
+      <>
+        <h2>{label[L]}</h2>
+        <ul class="chips">{ROUTES.filter((r) => !r.out && r.o.market === m).map((r) => { const mp = routeData(r.key).minPrice; return <li><a href={routePath(r, L)}>{r.o.name[L]} – {r.d.name[L]}{mp ? ` · ${eur(mp, L)}` : ''}</a></li>; })}</ul>
+      </>
+    ))}
+  </div></section>
+</Base>

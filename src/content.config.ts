@@ -10,7 +10,7 @@ const blog = defineCollection({
     date: z.coerce.date(),
     updated: z.coerce.date().optional(),
     tkey: z.string(), // clé commune aux traductions
-    category: z.enum(['vols', 'pratique', 'destination', 'budget']),
+    category: z.enum(['vols', 'pratique', 'destination', 'budget', 'news']),
     programs: z.array(z.string()).default([]),
     faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
   }),

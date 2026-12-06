@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import { SITE, BRAND, HTML_LANG, OG_LOCALE, DIR, UI, PATHS, LOCALES, type Locale } from '../data/i18n';
-import { DRIVE_SNIPPET, GSC_VERIFICATION } from '../data/affiliates';
+import { DRIVE_SNIPPET, GSC_VERIFICATION, CF_BEACON } from '../data/affiliates';
 
 interface Props {
   locale: Locale;
@@ -16,8 +16,9 @@ interface Props {
 const { locale, title, description, path, alternates, jsonld = [], ogType = 'website', noindex = false } = Astro.props;
 const t = UI[locale];
 const canonical = SITE + path;
-const fullTitle = title.includes(BRAND) ? title : `${title} | ${BRAND}`;
-const nav = ['flights', 'hotels', 'car', 'transfer', 'esim', 'business', 'claim', 'activities', 'insurance', 'blog'] as const;
+const fullTitle = title.includes(BRAND) || title.length > 50 ? title : `${title} | ${BRAND}`;
+const nav = ['flights', 'deals', 'visa', 'hotels', 'car', 'transfer', 'esim', 'business', 'blog'] as const;
+const footNav = ['flights', 'deals', 'visa', 'hotels', 'car', 'transfer', 'esim', 'insurance', 'claim', 'activities', 'business', 'blog'] as const;
 const P = (k: string) => PATHS[k][locale];
 ---
 <!doctype html>
@@ -30,7 +31,7 @@ const P = (k: string) => PATHS[k][locale];
   <link rel="canonical" href={canonical} />
   {noindex && <meta name="robots" content="noindex,follow" />}
   {Object.entries(alternates).map(([l, p]) => <link rel="alternate" hreflang={l} href={SITE + p} />)}
-  {alternates.fr && <link rel="alternate" hreflang="x-default" href={SITE + alternates.fr} />}
+  {alternates.en && <link rel="alternate" hreflang="x-default" href={SITE + alternates.en} />}
   <meta property="og:type" content={ogType} />
   <meta property="og:site_name" content={BRAND} />
   <meta property="og:title" content={fullTitle} />
@@ -41,10 +42,11 @@ const P = (k: string) => PATHS[k][locale];
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#0b6e4f" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="alternate" type="application/rss+xml" title={BRAND} href={SITE + (locale === 'fr' ? '/rss.xml' : `/${locale}/rss.xml`)} />
+  <link rel="alternate" type="application/rss+xml" title={BRAND} href={SITE + (locale === 'en' ? '/rss.xml' : `/${locale}/rss.xml`)} />
   {GSC_VERIFICATION && <meta name="google-site-verification" content={GSC_VERIFICATION} />}
   {jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
   {DRIVE_SNIPPET && <Fragment set:html={DRIVE_SNIPPET} />}
+  {CF_BEACON && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CF_BEACON })}></script>}
 </head>
 <body>
   <a class="skip" href="#main">{t.skip}</a>
@@ -71,12 +73,13 @@ const P = (k: string) => PATHS[k][locale];
         </div>
         <div>
           <h2>{t.services}</h2>
-          <ul>{nav.filter((k) => k !== 'blog').map((k) => <li><a href={P(k)}>{t.nav[k]}</a></li>)}</ul>
+          <ul>{footNav.map((k) => <li><a href={P(k)}>{t.nav[k]}</a></li>)}</ul>
         </div>
         <div>
           <h2>{BRAND}</h2>
           <ul>
             {['about', 'partners', 'contact', 'legal', 'privacy'].map((k) => <li><a href={P(k)}>{({about:{fr:'À propos',en:'About',ar:'من نحن'},partners:{fr:'Partenaires & transparence',en:'Partners & disclosure',ar:'الشركاء والشفافية'},contact:{fr:'Contact',en:'Contact',ar:'اتصل بنا'},legal:{fr:'Mentions légales',en:'Legal notice',ar:'الإشعار القانوني'},privacy:{fr:'Confidentialité',en:'Privacy',ar:'الخصوصية'}} as any)[k][locale]}</a></li>)}
+            <li><a href="mailto:contact@algeriabooking.com">contact@algeriabooking.com</a></li>
           </ul>
         </div>
       </div>

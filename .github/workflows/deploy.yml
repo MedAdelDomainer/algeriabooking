@@ -22,6 +22,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Prix des vols (API Data Travelpayouts)
+        run: npm run fetch-data
+        continue-on-error: true
+        env:
+          TP_TOKEN: ${{ secrets.TP_API_TOKEN }}
       - run: npm run build
         env:
           TP_API_TOKEN: ${{ secrets.TP_API_TOKEN }}

@@ -7,23 +7,23 @@ type T = Record<Locale, { title: string; description: string; h1: string; lead: 
 
 export const PAGES: Record<string, T> = {
   home: {
-    fr: {
-      title: 'AlgeriaBooking : vols vers et depuis l\'Algérie, voiture, eSIM, voyages d\'affaires',
-      description: "Comparez les vols vers Alger, Oran, Constantine et toute l'Algérie, puis réservez voiture, transfert et eSIM. Guides pratiques 2026 pour la diaspora.",
-      h1: 'Vols, voyages et séjours en Algérie au meilleur prix',
-      lead: "Pour la diaspora, les Algériens qui voyagent à l'étranger, les touristes et les voyageurs d'affaires : comparez les vols vers et depuis l'Algérie, puis réservez voiture, transfert et eSIM. Comparateur indépendant et gratuit.",
-    },
     en: {
-      title: 'AlgeriaBooking: flights to and from Algeria, car rental, eSIM, business travel',
-      description: 'Compare flights to Algiers, Oran, Constantine and all of Algeria, rent a car, book transfers and an eSIM. Practical 2026 guides.',
-      h1: 'Travel to Algeria for less',
-      lead: 'Compare flights to 15 Algerian airports, then plan your whole trip: car, transfer, eSIM, insurance and delay compensation. Independent and free.',
+      title: 'Flights to Algeria, Hotels, Visa & Travel Guide | AlgeriaBooking',
+      description: 'Compare cheap flights to Algeria from 30 cities, check visa rules and book hotels, airport transfers, car hire and eSIM. The complete Algeria travel platform.',
+      h1: 'Travel to Algeria: Flights, Hotels, Visa & Everything You Need',
+      lead: 'Search and compare flights to Algiers, Oran, Constantine and five more Algerian airports, then sort your visa, hotel, transfer, car hire and eSIM in one place — for tourists, business travellers and the Algerian diaspora.',
+    },
+    fr: {
+      title: "Voyage en Algérie : vols, hôtels, visa et guide | AlgeriaBooking",
+      description: "Comparez les vols vers l'Algérie depuis 30 villes, vérifiez les règles de visa et réservez hôtel, transfert, voiture et eSIM. La plateforme complète du voyage en Algérie.",
+      h1: 'Voyager en Algérie : vols, hôtels, visa et tous les outils',
+      lead: "Comparez les vols vers Alger, Oran, Constantine et cinq autres aéroports algériens, puis organisez visa, hôtel, transfert, voiture et eSIM au même endroit — pour les touristes, les voyageurs d'affaires et la diaspora.",
     },
     ar: {
-      title: 'AlgeriaBooking: رحلات من وإلى الجزائر، سيارات، eSIM وسفر الأعمال',
-      description: 'قارن أسعار الرحلات إلى الجزائر العاصمة ووهران وقسنطينة وكل الجزائر، واستأجر سيارة واحجز النقل وشريحة eSIM. أدلة عملية 2026.',
-      h1: 'سافر إلى الجزائر بأفضل سعر',
-      lead: 'قارن الرحلات إلى 15 مطاراً جزائرياً ثم جهّز رحلتك كاملة: سيارة، نقل، eSIM، تأمين وتعويض التأخير. مقارن مستقل ومجاني.',
+      title: 'السفر إلى الجزائر: طيران، فنادق، تأشيرة ودليل | AlgeriaBooking',
+      description: 'قارن الرحلات إلى الجزائر من 30 مدينة، واطلع على شروط التأشيرة، واحجز الفندق والنقل والسيارة وeSIM. منصة السفر الكاملة إلى الجزائر.',
+      h1: 'سافر إلى الجزائر: رحلات، فنادق، تأشيرة وكل ما تحتاجه',
+      lead: 'قارن الرحلات إلى الجزائر العاصمة ووهران وقسنطينة وخمسة مطارات أخرى، ثم نظّم التأشيرة والفندق والنقل والسيارة وeSIM في مكان واحد — للسياح ورجال الأعمال والجالية.',
     },
   },
   flights: {
@@ -35,10 +35,10 @@ export const PAGES: Record<string, T> = {
       html: "<h2>Quand réserver un vol pour l'Algérie ?</h2><p>Les prix suivent le calendrier de la diaspora : ils montent fortement en <strong>juillet-août</strong>, pendant les <strong>vacances scolaires</strong>, pour l'<strong>Aïd</strong> et les fêtes de fin d'année. Pour ces périodes, réservez 3 à 4 mois à l'avance. Le reste de l'année, 4 à 8 semaines suffisent souvent, et les vols du mardi et du mercredi sont généralement les moins chers.</p><h2>5 astuces pour payer moins cher</h2><ol><li>Comparez <strong>les aéroports voisins</strong> : Orly et Roissy, Marseille et Montpellier, Lyon et Genève.</li><li>Soyez flexible de quelques jours : l'écart peut dépasser 100 €.</li><li>Comparez le <strong>prix total avec bagages</strong> : sur les lignes diaspora, la valise en soute change tout.</li><li>Pensez à <strong>arriver dans une autre ville</strong> (Oran au lieu d'Alger, Annaba au lieu de Constantine) puis à prendre le train.</li><li>Gardez vos cartes d'embarquement : un retard de plus de 3 h au départ de l'UE peut valoir <a href=\"/indemnisation-vol/\">250 € d'indemnisation</a>.</li></ol>",
     },
     en: {
-      title: 'Cheap flights to Algeria: compare airfares 2026',
-      description: 'Compare flights to Algiers, Oran, Constantine, Annaba and Tlemcen from France, Canada, the UK, Dubai and Istanbul.',
+      title: 'Cheap Flights to Algeria 2026: Compare Fares to Algiers, Oran & More',
+      description: 'Compare cheap flights to Algiers, Oran, Constantine, Annaba, Tlemcen, Béjaïa, Sétif and Hassi Messaoud from Europe, North America, the Gulf and Asia.',
       h1: 'Flights to Algeria',
-      lead: 'Our search compares hundreds of airlines and online agencies to find the lowest fare on every date.',
+      lead: 'Choose your Algerian destination or your departure city: every route page shows the cheapest dates, airlines and flight times, refreshed daily.',
       html: '<h2>When to book</h2><p>Fares peak in July–August, school holidays, Eid and Christmas: book 3–4 months ahead for those. Otherwise 4–8 weeks is usually enough; Tuesday and Wednesday flights are often cheapest.</p><h2>Tips</h2><ol><li>Compare nearby airports.</li><li>Be flexible by a few days.</li><li>Compare total price including bags.</li><li>Keep boarding passes: a 3+ hour delay from the EU may be worth <a href="/en/flight-compensation/">€250</a>.</li></ol>',
     },
     ar: {
@@ -78,7 +78,7 @@ export const PAGES: Record<string, T> = {
   about: {
     fr: { title: 'À propos d\'AlgeriaBooking', description: "Qui sommes-nous ? AlgeriaBooking est un comparateur indépendant dédié aux voyages en Algérie.", h1: 'À propos', lead: "AlgeriaBooking aide la diaspora et les voyageurs à préparer un séjour en Algérie : comparer, comprendre, réserver au bon endroit.",
       html: "<p>Le site est édité par " + 'Med Adel' + ", qui connaît de l'intérieur les voyages entre l'Europe et l'Algérie. Nous ne vendons rien directement : nous comparons les offres de partenaires reconnus et publions des guides pratiques, mis à jour régulièrement.</p><h2>Notre méthode</h2><ul><li>Des informations vérifiées et datées.</li><li>Aucune réservation ni paiement sur notre site : tout se fait chez le partenaire.</li><li>Une transparence totale sur notre <a href=\"/partenaires/\">modèle économique</a>.</li></ul>" },
-    en: { title: 'About AlgeriaBooking', description: 'AlgeriaBooking is an independent comparison site for travel to Algeria.', h1: 'About', lead: 'We help travellers and the diaspora plan trips to Algeria: compare, understand, book in the right place.', html: '<p>We do not sell anything directly: we compare offers from trusted partners and publish practical guides. Read about our <a href="/en/partners/">business model</a>.</p>' },
+    en: { title: 'About AlgeriaBooking', description: 'AlgeriaBooking is an independent comparison site for travel to Algeria.', h1: 'About', lead: 'We help travellers and the diaspora plan trips to Algeria: compare, understand, book in the right place.', html: '<p>We do not sell anything directly: we compare offers from trusted partners and publish practical guides. Read about our <a href="/partners/">business model</a>.</p>' },
     ar: { title: 'من نحن', description: 'AlgeriaBooking موقع مستقل لمقارنة خدمات السفر إلى الجزائر.', h1: 'من نحن', lead: 'نساعد المسافرين والجالية على التحضير لرحلاتهم إلى الجزائر: المقارنة والفهم والحجز في المكان المناسب.', html: '<p>لا نبيع أي شيء مباشرة، بل نقارن عروض شركاء موثوقين وننشر أدلة عملية. تعرّف على <a href="/ar/partners/">نموذجنا الاقتصادي</a>.</p>' },
   },
   contact: {
