@@ -10,7 +10,7 @@ const cfg = readFileSync('src/data/affiliates.ts', 'utf8');
 const marker = cfg.match(/marker:\s*'(\d+)'/)[1];
 const trs = cfg.match(/trs:\s*'(\d+)'/)[1];
 const hosts = [...new Set([...cfg.matchAll(/url:\s*'https?:\/\/([^/']+)/g)].map((m) => m[1].replace(/^www\./, '')))]
-  .filter((h) => !['aviasales.com', 'booking.com'].includes(h));
+  .filter((h) => !['aviasales.com'].includes(h));
 const isBrand = (u) => { try { const h = new URL(u).hostname.replace(/^www\./, ''); return hosts.some((x) => h === x || h.endsWith('.' + x)); } catch { return false; } };
 
 const files = [];

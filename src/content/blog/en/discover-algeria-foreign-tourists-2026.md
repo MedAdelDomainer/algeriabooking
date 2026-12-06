@@ -5,7 +5,7 @@ date: 2026-01-18
 updated: 2026-12-06
 tkey: destinations
 category: destination
-programs: [aviasales, discovercars, ekta]
+programs: [aviasales, discovercars]
 faq:
   - q: "Is Algeria a good destination for a first trip to North Africa?"
     a: "Yes for travellers who like authentic, uncrowded places. Plan ahead for the visa and carry cash."

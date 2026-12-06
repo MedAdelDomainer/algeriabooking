@@ -5,7 +5,7 @@ date: 2026-03-28
 updated: 2026-12-06
 tkey: el-oued
 category: destination
-programs: [aviasales, ekta, airalo]
+programs: [aviasales, airalo]
 faq:
   - q: "Quand visiter El Oued ?"
     a: "D'octobre à avril. L'été est très chaud dans le Souf."

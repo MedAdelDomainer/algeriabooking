@@ -5,7 +5,7 @@ date: 2026-01-20
 updated: 2026-12-06
 tkey: preparer
 category: pratique
-programs: [aviasales, ekta, airalo, kiwitaxi]
+programs: [aviasales, airalo, kiwitaxi]
 faq:
   - q: "Un binational a-t-il besoin d'un visa pour l'Algérie ?"
     a: "Non s'il voyage avec son passeport algérien en cours de validité. Avec un passeport étranger seul, un visa est en principe nécessaire."

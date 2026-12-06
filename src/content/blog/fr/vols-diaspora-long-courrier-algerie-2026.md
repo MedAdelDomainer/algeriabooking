@@ -5,7 +5,7 @@ date: 2026-03-30
 updated: 2026-12-06
 tkey: long-courrier
 category: vols
-programs: [aviasales, kiwi, ekta]
+programs: [aviasales, kiwi]
 faq:
   - q: "Existe-t-il un vol direct Montréal–Alger ?"
     a: "Oui, la ligne est desservie en direct, avec des fréquences variables selon la saison. De nombreuses options avec escale existent aussi."

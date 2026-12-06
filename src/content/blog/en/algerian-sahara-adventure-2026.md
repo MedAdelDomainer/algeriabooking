@@ -5,7 +5,7 @@ date: 2026-02-20
 updated: 2026-12-06
 tkey: sahara
 category: destination
-programs: [aviasales, ekta, airalo]
+programs: [aviasales, airalo]
 faq:
   - q: "When is the best time to visit the Algerian Sahara?"
     a: "From October to April. Summer heat makes tours in the deep south very hard."

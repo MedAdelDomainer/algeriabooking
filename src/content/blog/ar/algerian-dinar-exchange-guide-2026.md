@@ -5,7 +5,7 @@ date: 2026-02-10
 updated: 2026-12-06
 tkey: change
 category: budget
-programs: [ekta, airalo]
+programs: [airalo]
 ---
 
 ما زال النقد وسيلة الدفع الرئيسية في الجزائر، وفهم طريقة الصرف يجنبك الكثير من المتاعب.

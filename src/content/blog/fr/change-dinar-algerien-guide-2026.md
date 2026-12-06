@@ -5,7 +5,7 @@ date: 2026-02-10
 updated: 2026-12-06
 tkey: change
 category: budget
-programs: [ekta, airalo]
+programs: [airalo]
 faq:
   - q: "Peut-on acheter des dinars algériens avant de partir ?"
     a: "Non, le dinar n'est pas convertible à l'étranger. Le change se fait en Algérie."

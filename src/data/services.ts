@@ -18,7 +18,7 @@ export const SERVICES: Service[] = [
   /* ───────────── VOITURE ───────────── */
   {
     key: 'car',
-    programs: ['discovercars', 'economybookings', 'qeeq', 'getrentacar', 'localrent'],
+    programs: ['discovercars', 'getrentacar', 'economybookings', 'qeeq'],
     content: {
       fr: {
         title: 'Location de voiture en Algérie : comparer les prix (2026)',
@@ -113,7 +113,7 @@ export const SERVICES: Service[] = [
   /* ───────────── eSIM ───────────── */
   {
     key: 'esim',
-    programs: ['airalo', 'yesim'],
+    programs: ['airalo', 'yesim', 'saily', 'gigsky', 'drimsim'],
     content: {
       fr: {
         title: 'eSIM Algérie : internet mobile dès l\'atterrissage (guide 2026)',
@@ -236,7 +236,7 @@ export const SERVICES: Service[] = [
   /* ───────────── ACTIVITÉS ───────────── */
   {
     key: 'activities',
-    programs: ['getyourguide', 'tiqets', 'klook'],
+    programs: ['getyourguide', 'tiqets', 'klook', 'gocity', 'wegotrip', 'kkday', 'radicalstorage'],
     content: {
       fr: {
         title: 'Activités et visites en Algérie : Sahara, sites romains, escales',

@@ -5,7 +5,7 @@ date: 2026-02-05
 updated: 2026-12-06
 tkey: visa
 category: pratique
-programs: [ekta, aviasales]
+programs: [aviasales]
 ---
 
 خففت الجزائر بعض الإجراءات، خاصة للسياحة الصحراوية. **القواعد تتغير، فتحقق دائماً من القنصلية أو وكالتك قبل الحجز.**

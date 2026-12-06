@@ -5,7 +5,7 @@ date: 2026-02-10
 updated: 2026-12-06
 tkey: change
 category: budget
-programs: [ekta, airalo]
+programs: [airalo]
 faq:
   - q: "Can I buy Algerian dinars before my trip?"
     a: "No. The dinar is not convertible abroad, so you exchange money once in Algeria."

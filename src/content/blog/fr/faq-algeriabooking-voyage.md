@@ -5,7 +5,7 @@ date: 2026-01-05
 updated: 2026-12-06
 tkey: faq
 category: pratique
-programs: [aviasales, airalo, ekta]
+programs: [aviasales, airalo]
 faq:
   - q: "Faut-il un visa pour l'Algérie ?"
     a: "Oui pour la plupart des étrangers, sauf binationaux entrant avec un passeport algérien. Un visa à l'arrivée existe pour les circuits sahariens organisés par une agence agréée."

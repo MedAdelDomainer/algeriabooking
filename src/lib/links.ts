@@ -24,7 +24,7 @@ export function aff(id: ProgramId, url?: string): AffLink | null {
   if (!p || !p.active) return null;
   if (id === 'aviasales') return { href: aviasalesLink(url), tp: false, name: p.name };
   if (p.override) return { href: p.override, tp: false, name: p.name };
-  return { href: url || p.url, tp: id !== 'booking', name: p.name };
+  return { href: url || p.url, tp: true, name: p.name };
 }
 
 export const REL = 'sponsored nofollow noopener';

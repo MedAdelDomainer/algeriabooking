@@ -5,7 +5,7 @@ date: 2026-02-05
 updated: 2026-12-06
 tkey: visa
 category: pratique
-programs: [ekta, aviasales]
+programs: [aviasales]
 faq:
   - q: "Does the visa on arrival work for Algiers?"
     a: "No. It is tied to a tour organised by a licensed agency in the southern provinces concerned."

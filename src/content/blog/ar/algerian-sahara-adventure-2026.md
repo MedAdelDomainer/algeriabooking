@@ -5,7 +5,7 @@ date: 2026-02-20
 updated: 2026-12-06
 tkey: sahara
 category: destination
-programs: [aviasales, ekta, airalo]
+programs: [aviasales, airalo]
 faq:
   - q: "ما أفضل موسم لزيارة الصحراء؟"
     a: "من أكتوبر إلى أفريل، فالحر في الصيف يجعل الرحلات صعبة جداً في الجنوب الكبير."

@@ -5,7 +5,7 @@ date: 2026-02-05
 updated: 2026-12-06
 tkey: visa
 category: pratique
-programs: [ekta, aviasales]
+programs: [aviasales]
 faq:
   - q: "Les binationaux franco-algériens ont-ils besoin d'un visa ?"
     a: "Non, s'ils entrent avec leur passeport algérien en cours de validité."

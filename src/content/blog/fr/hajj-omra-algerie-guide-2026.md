@@ -5,7 +5,7 @@ date: 2026-02-25
 updated: 2026-12-06
 tkey: omra
 category: pratique
-programs: [aviasales, airalo, ekta]
+programs: [aviasales, airalo]
 faq:
   - q: "Peut-on faire la Omra sans agence ?"
     a: "Selon votre nationalité et votre pays de résidence, un visa touristique saoudien peut permettre d'accomplir la Omra. Les résidents d'Algérie passent généralement par une agence agréée."

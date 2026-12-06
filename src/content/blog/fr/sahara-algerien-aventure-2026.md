@@ -5,7 +5,7 @@ date: 2026-02-20
 updated: 2026-12-06
 tkey: sahara
 category: destination
-programs: [aviasales, ekta, airalo]
+programs: [aviasales, airalo]
 faq:
   - q: "Quelle est la meilleure saison pour le Sahara algérien ?"
     a: "D'octobre à avril. En été, les températures rendent les circuits très difficiles dans le Grand Sud."

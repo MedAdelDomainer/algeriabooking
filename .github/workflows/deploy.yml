@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 5 * * *' # reconstruction quotidienne : convertit les liens des programmes nouvellement acceptés
 permissions:
   contents: read
   pages: write

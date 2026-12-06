@@ -5,7 +5,7 @@ date: 2026-03-26
 updated: 2026-12-06
 tkey: mzab
 category: destination
-programs: [aviasales, ekta, getyourguide]
+programs: [aviasales, getyourguide]
 faq:
   - q: "Faut-il un guide pour visiter les ksour du M'Zab ?"
     a: "Oui, la visite de certains ksour, comme Beni Isguen, se fait obligatoirement avec un guide local."
