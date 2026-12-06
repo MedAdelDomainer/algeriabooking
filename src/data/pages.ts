@@ -8,19 +8,19 @@ type T = Record<Locale, { title: string; description: string; h1: string; lead: 
 export const PAGES: Record<string, T> = {
   home: {
     fr: {
-      title: 'AlgeriaBooking : vols pas chers vers l\'Algérie, voiture, eSIM et guides',
+      title: 'AlgeriaBooking : vols vers et depuis l\'Algérie, voiture, eSIM, voyages d\'affaires',
       description: "Comparez les vols vers Alger, Oran, Constantine et toute l'Algérie, puis réservez voiture, transfert et eSIM. Guides pratiques 2026 pour la diaspora.",
-      h1: 'Voyager en Algérie au meilleur prix',
-      lead: "Comparez les vols vers 15 aéroports algériens, puis préparez tout le séjour : voiture, transfert, eSIM, assurance et indemnisation en cas de retard. Comparateur indépendant, gratuit et sans frais cachés.",
+      h1: 'Vols, voyages et séjours en Algérie au meilleur prix',
+      lead: "Pour la diaspora, les Algériens qui voyagent à l'étranger, les touristes et les voyageurs d'affaires : comparez les vols vers et depuis l'Algérie, puis réservez voiture, transfert et eSIM. Comparateur indépendant et gratuit.",
     },
     en: {
-      title: 'AlgeriaBooking: cheap flights to Algeria, car rental, eSIM & guides',
+      title: 'AlgeriaBooking: flights to and from Algeria, car rental, eSIM, business travel',
       description: 'Compare flights to Algiers, Oran, Constantine and all of Algeria, rent a car, book transfers and an eSIM. Practical 2026 guides.',
       h1: 'Travel to Algeria for less',
       lead: 'Compare flights to 15 Algerian airports, then plan your whole trip: car, transfer, eSIM, insurance and delay compensation. Independent and free.',
     },
     ar: {
-      title: 'AlgeriaBooking: تذاكر طيران رخيصة إلى الجزائر، سيارات، eSIM وأدلة',
+      title: 'AlgeriaBooking: رحلات من وإلى الجزائر، سيارات، eSIM وسفر الأعمال',
       description: 'قارن أسعار الرحلات إلى الجزائر العاصمة ووهران وقسنطينة وكل الجزائر، واستأجر سيارة واحجز النقل وشريحة eSIM. أدلة عملية 2026.',
       h1: 'سافر إلى الجزائر بأفضل سعر',
       lead: 'قارن الرحلات إلى 15 مطاراً جزائرياً ثم جهّز رحلتك كاملة: سيارة، نقل، eSIM، تأمين وتعويض التأخير. مقارن مستقل ومجاني.',

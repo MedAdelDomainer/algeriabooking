@@ -267,4 +267,51 @@ export const SERVICES: Service[] = [
       },
     },
   },
+  /* ───────────── AFFAIRES ───────────── */
+  {
+    key: 'business',
+    programs: ['aviasales', 'kiwitaxi', 'gettransfer', 'saily', 'airalo'],
+    content: {
+      fr: {
+        title: "Voyage d'affaires en Algérie : vols, hôtels, transferts, visa (2026)",
+        description: "Déplacement professionnel en Algérie ou depuis l'Algérie : visa d'affaires, vols, hôtels à Alger, Oran, Hassi Messaoud, chauffeurs et connexion.",
+        h1: "Voyage d'affaires en Algérie",
+        lead: "Énergie, BTP, industrie, import-export : l'Algérie génère de nombreux déplacements professionnels. Cette page rassemble tout ce qu'il faut pour un voyage d'affaires efficace, à l'arrivée comme au départ de l'Algérie.",
+        sections: [
+          { h2: 'Avant le départ', html: "<ul><li><strong>Visa d'affaires</strong> : demandé au consulat avec une lettre d'invitation de l'entreprise algérienne. Voir notre <a href=\"/blog/e-visa-algerie-tourisme-2026/\">guide du visa</a>.</li><li><strong>Billet modifiable</strong> : les agendas changent, un tarif flexible coûte souvent moins cher qu'un nouveau billet.</li><li><strong>Assurance</strong> : vérifiez la couverture de votre employeur.</li></ul>" },
+          { h2: 'Vols et pôles d\'affaires', html: "<p>Alger concentre les sièges sociaux et les institutions ; Oran l'industrie et le port ; <strong>Hassi Messaoud (HME)</strong> et le Sud les activités pétrolières et gazières, desservies par vols intérieurs depuis Alger. Comparez sur notre <a href=\"/vols/\">page vols</a>. Pour les professionnels basés en Algérie, voir les lignes <a href=\"/vols/alger-paris/\">Alger–Paris</a>, <a href=\"/vols/alger-istanbul/\">Alger–Istanbul</a> et <a href=\"/vols/alger-dubai/\">Alger–Dubaï</a>.</p>" },
+          { h2: 'Où loger ?', html: "<p>À Alger, Hydra et El Biar pour les ministères et ambassades, Bab Ezzouar pour l'aéroport et le centre des congrès : voir <a href=\"/hotels/alger/\">hôtels à Alger</a>. À Oran : centre et front de mer, voir <a href=\"/hotels/oran/\">hôtels à Oran</a>.</p>" },
+          { h2: 'Sur place', html: "<ul><li><strong>Transfert réservé</strong> à l'arrivée et <strong>chauffeur à la journée</strong> pour enchaîner les rendez-vous.</li><li><strong>eSIM</strong> active dès l'atterrissage pour rester joignable.</li><li><strong>Week-end vendredi-samedi</strong> : planifiez les rendez-vous du dimanche au jeudi.</li><li>Demandez des factures au nom de la société.</li></ul><p>Notre article complet : <a href=\"/blog/voyage-affaires-algerie-2026/\">voyage d'affaires en Algérie</a>.</p>" },
+        ],
+        faq: [
+          { q: "Quel est le meilleur quartier d'Alger pour un voyage d'affaires ?", a: "Hydra pour les institutions et ambassades, Bab Ezzouar pour la proximité de l'aéroport et du centre des congrès." },
+          { q: 'Comment se déplacer entre deux rendez-vous à Alger ?', a: "Un chauffeur réservé à la journée est souvent plus efficace qu'une voiture de location, à cause de la circulation et du stationnement." },
+        ],
+      },
+      en: {
+        title: 'Business travel in Algeria: flights, hotels, transfers, visa (2026)',
+        description: 'Plan a business trip to or from Algeria: business visa, flights, business hotels in Algiers, Oran and Hassi Messaoud, drivers and connectivity.',
+        h1: 'Business travel in Algeria',
+        lead: 'Energy, construction, industry, trade: Algeria generates many business trips. Everything you need for an efficient trip, inbound or outbound.',
+        sections: [
+          { h2: 'Before you go', html: '<ul><li>Business visa with an invitation letter from the Algerian company.</li><li>Choose a changeable fare.</li></ul>' },
+          { h2: 'Business hubs', html: '<p>Algiers for headquarters and institutions, Oran for industry and port activity, Hassi Messaoud (HME) for oil and gas via domestic flights. See <a href="/en/flights/">flights</a> and <a href="/en/hotels/algiers/">hotels in Algiers</a>.</p>' },
+          { h2: 'On the ground', html: '<ul><li>Pre-booked transfer and a driver by the day.</li><li>eSIM active on landing.</li><li>The weekend is Friday–Saturday.</li></ul>' },
+        ],
+        faq: [{ q: 'Best area in Algiers for business?', a: 'Hydra for institutions and embassies; Bab Ezzouar near the airport and convention centre.' }],
+      },
+      ar: {
+        title: 'سفر الأعمال في الجزائر: الطيران، الفنادق، النقل، التأشيرة (2026)',
+        description: 'نظّم رحلة عمل إلى الجزائر أو منها: تأشيرة الأعمال، الرحلات، فنادق الأعمال في العاصمة ووهران وحاسي مسعود، السائقون والاتصال.',
+        h1: 'سفر الأعمال في الجزائر',
+        lead: 'الطاقة والبناء والصناعة والتجارة: تشهد الجزائر رحلات عمل كثيرة. هنا كل ما تحتاجه لرحلة عمل فعالة.',
+        sections: [
+          { h2: 'قبل السفر', html: '<ul><li>تأشيرة أعمال مع رسالة دعوة من الشركة الجزائرية.</li><li>اختر تذكرة قابلة للتعديل.</li></ul>' },
+          { h2: 'أقطاب الأعمال', html: '<p>العاصمة للمقرات والمؤسسات، وهران للصناعة والميناء، حاسي مسعود (HME) للنفط والغاز عبر رحلات داخلية. اطلع على <a href="/ar/flights/">الرحلات</a> و<a href="/ar/hotels/algiers/">فنادق العاصمة</a>.</p>' },
+          { h2: 'في عين المكان', html: '<ul><li>نقل محجوز مسبقاً وسائق باليوم.</li><li>شريحة eSIM تعمل فور الوصول.</li><li>عطلة نهاية الأسبوع الجمعة والسبت.</li></ul>' },
+        ],
+        faq: [{ q: 'ما أفضل حي في العاصمة لرحلات العمل؟', a: 'حيدرة للمؤسسات والسفارات، وباب الزوار قرب المطار ومركز المؤتمرات.' }],
+      },
+    },
+  },
 ];

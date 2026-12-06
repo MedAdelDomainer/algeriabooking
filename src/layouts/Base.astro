@@ -17,7 +17,7 @@ const { locale, title, description, path, alternates, jsonld = [], ogType = 'web
 const t = UI[locale];
 const canonical = SITE + path;
 const fullTitle = title.includes(BRAND) ? title : `${title} | ${BRAND}`;
-const nav = ['flights', 'hotels', 'car', 'transfer', 'esim', 'insurance', 'claim', 'activities', 'blog'] as const;
+const nav = ['flights', 'hotels', 'car', 'transfer', 'esim', 'business', 'claim', 'activities', 'insurance', 'blog'] as const;
 const P = (k: string) => PATHS[k][locale];
 ---
 <!doctype html>
@@ -71,7 +71,7 @@ const P = (k: string) => PATHS[k][locale];
         </div>
         <div>
           <h2>{t.services}</h2>
-          <ul>{nav.slice(0, 8).map((k) => <li><a href={P(k)}>{t.nav[k]}</a></li>)}</ul>
+          <ul>{nav.filter((k) => k !== 'blog').map((k) => <li><a href={P(k)}>{t.nav[k]}</a></li>)}</ul>
         </div>
         <div>
           <h2>{BRAND}</h2>

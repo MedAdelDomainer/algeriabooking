@@ -10,6 +10,8 @@ export interface Route {
   /** Paragraphe spécifique à la ligne (évite le contenu dupliqué) */
   note: Record<Locale, string>;
   city?: string; // clé ville d'arrivée (maillage hôtels)
+  /** true = ligne au départ de l'Algérie (public : Algériens résidents) */
+  out?: boolean;
 }
 
 export const ROUTES: Route[] = [
@@ -111,6 +113,66 @@ export const ROUTES: Route[] = [
       fr: "Istanbul est à la fois une destination très prisée des Algériens et un hub de correspondance vers l'Asie, l'Amérique et l'Europe de l'Est. Attention aux deux aéroports (IST et Sabiha-Gökçen, SAW) : vérifiez lequel est indiqué sur votre billet.",
       en: 'Istanbul is both a favourite destination for Algerians and a hub to Asia and the Americas. Check whether your ticket uses IST or Sabiha Gökçen (SAW).',
       ar: 'إسطنبول وجهة مفضلة لدى الجزائريين ومحطة عبور نحو آسيا وأمريكا. تحقق من المطار المذكور في تذكرتك: IST أو صبيحة كوكتشن (SAW).',
+    },
+  },
+  {
+    key: 'alger-paris', out: true, slug: { fr: 'alger-paris', en: 'algiers-paris', ar: 'algiers-paris' }, o: 'ALG', d: 'PAR',
+    from: { fr: 'Alger', en: 'Algiers', ar: 'الجزائر العاصمة' }, to: { fr: 'Paris', en: 'Paris', ar: 'باريس' },
+    duration: '2 h 15', airlines: 'Air Algérie, Transavia, ASL Airlines France',
+    note: {
+      fr: "Alger–Paris est la ligne la plus demandée au départ de l'Algérie : études, famille, affaires, soins. Un visa Schengen est nécessaire pour les détenteurs du seul passeport algérien : réservez un billet modifiable tant que le visa n'est pas obtenu. Au départ d'Alger, le règlement européen d'indemnisation ne s'applique qu'aux vols opérés par une compagnie européenne. Pour réserver en ligne depuis l'Algérie, il faut une carte bancaire internationale (Visa ou Mastercard) : les cartes CIB et Edahabia ne sont généralement pas acceptées par les sites étrangers.",
+      en: 'Algiers–Paris is the busiest route out of Algeria. Holders of an Algerian passport only need a Schengen visa: book a changeable fare until it is granted. Booking online from Algeria requires an international card (Visa or Mastercard); CIB and Edahabia cards are generally not accepted by foreign websites.',
+      ar: 'خط الجزائر–باريس هو الأكثر طلباً انطلاقاً من الجزائر. يحتاج حاملو جواز السفر الجزائري فقط إلى تأشيرة شنغن، لذا احجز تذكرة قابلة للتعديل حتى الحصول عليها. للحجز عبر الإنترنت من الجزائر تحتاج إلى بطاقة بنكية دولية (فيزا أو ماستركارد)، إذ لا تقبل المواقع الأجنبية عادة بطاقات CIB والذهبية.',
+    },
+  },
+  {
+    key: 'alger-istanbul', out: true, slug: { fr: 'alger-istanbul', en: 'algiers-istanbul', ar: 'algiers-istanbul' }, o: 'ALG', d: 'IST',
+    from: { fr: 'Alger', en: 'Algiers', ar: 'الجزائر العاصمة' }, to: { fr: 'Istanbul', en: 'Istanbul', ar: 'إسطنبول' },
+    duration: '3 h 30', airlines: 'Turkish Airlines, Air Algérie, Pegasus (selon saison)',
+    note: {
+      fr: "Istanbul est l'une des destinations préférées des Algériens : tourisme, shopping, soins et correspondances vers l'Asie et l'Amérique. Vérifiez les conditions d'entrée en vigueur pour le passeport algérien avant de réserver, et l'aéroport d'arrivée (IST ou Sabiha-Gökçen). Pour réserver en ligne depuis l'Algérie, il faut une carte bancaire internationale (Visa ou Mastercard) : les cartes CIB et Edahabia ne sont généralement pas acceptées par les sites étrangers.",
+      en: 'Istanbul is a favourite destination for Algerians for tourism, shopping and onward connections. Check current entry rules for Algerian passport holders and your arrival airport (IST or SAW). Booking online from Algeria requires an international card (Visa or Mastercard); CIB and Edahabia cards are generally not accepted by foreign websites.',
+      ar: 'إسطنبول من الوجهات المفضلة لدى الجزائريين للسياحة والتسوق والعبور. تحقق من شروط الدخول السارية لجواز السفر الجزائري ومن مطار الوصول (IST أو SAW). للحجز عبر الإنترنت من الجزائر تحتاج إلى بطاقة بنكية دولية (فيزا أو ماستركارد)، إذ لا تقبل المواقع الأجنبية عادة بطاقات CIB والذهبية.',
+    },
+  },
+  {
+    key: 'alger-tunis', out: true, slug: { fr: 'alger-tunis', en: 'algiers-tunis', ar: 'algiers-tunis' }, o: 'ALG', d: 'TUN',
+    from: { fr: 'Alger', en: 'Algiers', ar: 'الجزائر العاصمة' }, to: { fr: 'Tunis', en: 'Tunis', ar: 'تونس' },
+    duration: '1 h 15', airlines: 'Air Algérie, Tunisair',
+    note: {
+      fr: "La Tunisie est la destination de vacances numéro un des Algériens, sans visa pour les ressortissants algériens. L'avion fait gagner beaucoup de temps par rapport à la route vers Tunis, Hammamet ou Sousse ; en été, réservez tôt car les vols se remplissent vite. Pour réserver en ligne depuis l'Algérie, il faut une carte bancaire internationale (Visa ou Mastercard) : les cartes CIB et Edahabia ne sont généralement pas acceptées par les sites étrangers.",
+      en: 'Tunisia is Algerians’ top holiday destination and visa-free for Algerian citizens. Flying saves hours compared with driving; book early for summer. Booking online from Algeria requires an international card (Visa or Mastercard); CIB and Edahabia cards are generally not accepted by foreign websites.',
+      ar: 'تونس الوجهة الأولى لعطل الجزائريين ودون تأشيرة للمواطنين الجزائريين. الطائرة توفر الكثير من الوقت مقارنة بالطريق، فاحجز مبكراً في الصيف. للحجز عبر الإنترنت من الجزائر تحتاج إلى بطاقة بنكية دولية (فيزا أو ماستركارد)، إذ لا تقبل المواقع الأجنبية عادة بطاقات CIB والذهبية.',
+    },
+  },
+  {
+    key: 'alger-dubai', out: true, slug: { fr: 'alger-dubai', en: 'algiers-dubai', ar: 'algiers-dubai' }, o: 'ALG', d: 'DXB',
+    from: { fr: 'Alger', en: 'Algiers', ar: 'الجزائر العاصمة' }, to: { fr: 'Dubaï', en: 'Dubai', ar: 'دبي' },
+    duration: '7 h', airlines: 'Emirates, Air Algérie, vols avec escale',
+    note: {
+      fr: "Dubaï attire les Algériens pour le tourisme, le commerce et les correspondances vers l'Asie. Les conditions de visa pour le passeport algérien évoluent : vérifiez-les avant d'acheter le billet. Comparez le direct avec les escales via Doha ou Istanbul. Pour réserver en ligne depuis l'Algérie, il faut une carte bancaire internationale (Visa ou Mastercard) : les cartes CIB et Edahabia ne sont généralement pas acceptées par les sites étrangers.",
+      en: 'Dubai draws Algerians for tourism, trade and Asian connections. Visa rules for Algerian passports change: check them before buying. Booking online from Algeria requires an international card (Visa or Mastercard); CIB and Edahabia cards are generally not accepted by foreign websites.',
+      ar: 'تجذب دبي الجزائريين للسياحة والتجارة والعبور نحو آسيا. شروط التأشيرة لجواز السفر الجزائري تتغير، فتحقق منها قبل الشراء. للحجز عبر الإنترنت من الجزائر تحتاج إلى بطاقة بنكية دولية (فيزا أو ماستركارد)، إذ لا تقبل المواقع الأجنبية عادة بطاقات CIB والذهبية.',
+    },
+  },
+  {
+    key: 'alger-djeddah', out: true, slug: { fr: 'alger-djeddah', en: 'algiers-jeddah', ar: 'algiers-jeddah' }, o: 'ALG', d: 'JED',
+    from: { fr: 'Alger', en: 'Algiers', ar: 'الجزائر العاصمة' }, to: { fr: 'Djeddah', en: 'Jeddah', ar: 'جدة' },
+    duration: '5 h 30', airlines: 'Air Algérie, Saudia, vols avec escale',
+    note: {
+      fr: "Djeddah est la porte d'entrée de la Omra et du Hajj, avec Médine (MED). Le visa de Omra passe généralement par une agence agréée. Les prix flambent pendant le Ramadan : réservez très tôt. Notre guide Omra détaille les démarches. Pour réserver en ligne depuis l'Algérie, il faut une carte bancaire internationale (Visa ou Mastercard) : les cartes CIB et Edahabia ne sont généralement pas acceptées par les sites étrangers.",
+      en: 'Jeddah is the gateway for Umrah and Hajj, alongside Medina (MED). Umrah visas usually go through licensed agencies. Prices soar during Ramadan. Booking online from Algeria requires an international card (Visa or Mastercard); CIB and Edahabia cards are generally not accepted by foreign websites.',
+      ar: 'جدة بوابة العمرة والحج إلى جانب المدينة المنورة (MED). تمر تأشيرة العمرة عادة عبر وكالة معتمدة، وترتفع الأسعار كثيراً في رمضان. للحجز عبر الإنترنت من الجزائر تحتاج إلى بطاقة بنكية دولية (فيزا أو ماستركارد)، إذ لا تقبل المواقع الأجنبية عادة بطاقات CIB والذهبية.',
+    },
+  },
+  {
+    key: 'alger-le-caire', out: true, slug: { fr: 'alger-le-caire', en: 'algiers-cairo', ar: 'algiers-cairo' }, o: 'ALG', d: 'CAI',
+    from: { fr: 'Alger', en: 'Algiers', ar: 'الجزائر العاصمة' }, to: { fr: 'Le Caire', en: 'Cairo', ar: 'القاهرة' },
+    duration: '4 h', airlines: 'Air Algérie, EgyptAir',
+    note: {
+      fr: "Le Caire attire les voyageurs algériens pour le tourisme, les études et les affaires, et sert de hub vers le Moyen-Orient et l'Afrique de l'Est. Vérifiez les formalités d'entrée en Égypte pour le passeport algérien avant de réserver. Pour réserver en ligne depuis l'Algérie, il faut une carte bancaire internationale (Visa ou Mastercard) : les cartes CIB et Edahabia ne sont généralement pas acceptées par les sites étrangers.",
+      en: 'Cairo draws Algerian travellers for tourism, studies and business, and is a hub to the Middle East. Check Egypt’s entry rules for Algerian passports. Booking online from Algeria requires an international card (Visa or Mastercard); CIB and Edahabia cards are generally not accepted by foreign websites.',
+      ar: 'تجذب القاهرة المسافرين الجزائريين للسياحة والدراسة والأعمال، وهي محطة نحو الشرق الأوسط. تحقق من شروط دخول مصر لجواز السفر الجزائري. للحجز عبر الإنترنت من الجزائر تحتاج إلى بطاقة بنكية دولية (فيزا أو ماستركارد)، إذ لا تقبل المواقع الأجنبية عادة بطاقات CIB والذهبية.',
     },
   },
 ];
