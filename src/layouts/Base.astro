@@ -1,0 +1,88 @@
+---
+import '../styles/global.css';
+import { SITE, BRAND, HTML_LANG, OG_LOCALE, DIR, UI, PATHS, LOCALES, type Locale } from '../data/i18n';
+import { DRIVE_SNIPPET, GSC_VERIFICATION } from '../data/affiliates';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  path: string;
+  alternates: Partial<Record<Locale, string>>;
+  jsonld?: object[];
+  ogType?: string;
+  noindex?: boolean;
+}
+const { locale, title, description, path, alternates, jsonld = [], ogType = 'website', noindex = false } = Astro.props;
+const t = UI[locale];
+const canonical = SITE + path;
+const fullTitle = title.includes(BRAND) ? title : `${title} | ${BRAND}`;
+const nav = ['flights', 'hotels', 'car', 'transfer', 'esim', 'insurance', 'claim', 'activities', 'blog'] as const;
+const P = (k: string) => PATHS[k][locale];
+---
+<!doctype html>
+<html lang={HTML_LANG[locale]} dir={DIR[locale]}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {noindex && <meta name="robots" content="noindex,follow" />}
+  {Object.entries(alternates).map(([l, p]) => <link rel="alternate" hreflang={l} href={SITE + p} />)}
+  {alternates.fr && <link rel="alternate" hreflang="x-default" href={SITE + alternates.fr} />}
+  <meta property="og:type" content={ogType} />
+  <meta property="og:site_name" content={BRAND} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:locale" content={OG_LOCALE[locale]} />
+  <meta property="og:image" content={SITE + '/og.png'} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0b6e4f" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="alternate" type="application/rss+xml" title={BRAND} href={SITE + (locale === 'fr' ? '/rss.xml' : `/${locale}/rss.xml`)} />
+  {GSC_VERIFICATION && <meta name="google-site-verification" content={GSC_VERIFICATION} />}
+  {jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
+  {DRIVE_SNIPPET && <Fragment set:html={DRIVE_SNIPPET} />}
+</head>
+<body>
+  <a class="skip" href="#main">{t.skip}</a>
+  <header class="site">
+    <div class="wrap">
+      <a class="logo" href={P('home')}>Algeria<span>Booking</span></a>
+      <nav class="main" aria-label="Menu">
+        {nav.map((k) => <a href={P(k)}>{t.nav[k]}</a>)}
+      </nav>
+      <div class="langs">
+        {LOCALES.map((l) => (
+          <a href={alternates[l] ?? PATHS.home[l]} hreflang={l} lang={l} aria-current={l === locale ? 'page' : undefined}>{l.toUpperCase()}</a>
+        ))}
+      </div>
+    </div>
+  </header>
+  <main id="main"><slot /></main>
+  <footer class="site">
+    <div class="wrap">
+      <div class="cols">
+        <div>
+          <h2>{BRAND}</h2>
+          <p>{t.footerAbout}</p>
+        </div>
+        <div>
+          <h2>{t.services}</h2>
+          <ul>{nav.slice(0, 8).map((k) => <li><a href={P(k)}>{t.nav[k]}</a></li>)}</ul>
+        </div>
+        <div>
+          <h2>{BRAND}</h2>
+          <ul>
+            {['about', 'partners', 'contact', 'legal', 'privacy'].map((k) => <li><a href={P(k)}>{({about:{fr:'À propos',en:'About',ar:'من نحن'},partners:{fr:'Partenaires & transparence',en:'Partners & disclosure',ar:'الشركاء والشفافية'},contact:{fr:'Contact',en:'Contact',ar:'اتصل بنا'},legal:{fr:'Mentions légales',en:'Legal notice',ar:'الإشعار القانوني'},privacy:{fr:'Confidentialité',en:'Privacy',ar:'الخصوصية'}} as any)[k][locale]}</a></li>)}
+          </ul>
+        </div>
+      </div>
+      <p class="disc" style="color:#9fbcb0">{t.disclosure}</p>
+      <p class="disc" style="color:#9fbcb0">© {new Date().getFullYear()} {BRAND}</p>
+    </div>
+  </footer>
+</body>
+</html>

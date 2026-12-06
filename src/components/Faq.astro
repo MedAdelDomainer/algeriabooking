@@ -1,0 +1,11 @@
+---
+import { UI, type Locale } from '../data/i18n';
+interface Props { locale: Locale; items: { q: string; a: string }[] }
+const { locale, items } = Astro.props;
+---
+{items.length > 0 && (
+  <section class="faq">
+    <h2>{UI[locale].faq}</h2>
+    {items.map((i) => <details><summary>{i.q}</summary><p set:html={i.a} /></details>)}
+  </section>
+)}

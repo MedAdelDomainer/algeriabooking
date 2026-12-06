@@ -1,0 +1,20 @@
+---
+import { UI, type Locale } from '../data/i18n';
+import type { ProgramId } from '../data/affiliates';
+import { aff, REL } from '../lib/links';
+interface Props { locale: Locale; programs: ProgramId[]; title?: string; urls?: Partial<Record<ProgramId, string>> }
+const { locale, programs, title, urls = {} } = Astro.props;
+const t = UI[locale];
+const links = programs.map((id) => aff(id, urls[id])).filter(Boolean) as NonNullable<ReturnType<typeof aff>>[];
+---
+{links.length > 0 && (
+  <aside class="aff">
+    {title && <h2>{title}</h2>}
+    <ul>
+      {links.map((l, i) => (
+        <li><a class={i === 0 ? 'btn' : 'btn sec'} href={l.href} rel={REL} target="_blank" data-tp={l.tp ? '1' : undefined}>{l.name} →</a></li>
+      ))}
+    </ul>
+    <p class="disc">{t.disclosure}</p>
+  </aside>
+)}

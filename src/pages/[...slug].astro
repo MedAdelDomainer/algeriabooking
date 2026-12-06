@@ -1,0 +1,249 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import FlightSearch from '../components/FlightSearch.astro';
+import AffBox from '../components/AffBox.astro';
+import Faq from '../components/Faq.astro';
+import { buildRegistry, alternatesFor, getPosts, postPath, type Entry } from '../lib/registry';
+import { SITE, BRAND, UI, PATHS, type Locale } from '../data/i18n';
+import { ROUTES } from '../data/routes';
+import { CITIES } from '../data/cities';
+import { SERVICES } from '../data/services';
+import { PAGES, PUBLISHER, EMAIL } from '../data/pages';
+import { WEB3FORMS_KEY } from '../data/affiliates';
+import { aff, REL } from '../lib/links';
+
+export async function getStaticPaths() {
+  const reg = await buildRegistry();
+  return reg.map((entry) => ({
+    params: { slug: entry.path === '/' ? undefined : entry.path.replace(/^\/|\/$/g, '') },
+    props: { entry, alternates: alternatesFor(reg, entry.key) },
+  }));
+}
+
+const { entry, alternates } = Astro.props as { entry: Entry; alternates: Partial<Record<Locale, string>> };
+const L = entry.locale;
+const t = UI[L];
+const P = (k: string) => PATHS[k][L];
+const posts = await getPosts(L);
+const fmtDate = (d: Date) => d.toLocaleDateString(L === 'ar' ? 'ar-DZ' : L === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+
+// ─── Contenu selon le type de page ───
+let title = '', description = '', h1 = '', lead = '';
+let crumbs: { name: string; path: string }[] = [{ name: t.home, path: P('home') }];
+let faq: { q: string; a: string }[] = [];
+const jsonld: object[] = [];
+
+const route = entry.kind === 'route' ? ROUTES.find((r) => r.key === entry.ref)! : undefined;
+const city = entry.kind === 'city' ? CITIES.find((c) => c.key === entry.ref)! : undefined;
+const service = entry.kind === 'service' ? SERVICES.find((s) => s.key === entry.ref)! : undefined;
+const sc = service?.content[L];
+const page = PAGES[entry.key]?.[L];
+const post = entry.post;
+let Content: any = null;
+let readMin = 0;
+
+if (page) ({ title, description, h1, lead } = page);
+if (sc) { ({ title, description, h1, lead } = sc); faq = sc.faq; crumbs.push({ name: sc.h1, path: entry.path }); }
+
+if (route) {
+  const f = route.from[L], to = route.to[L];
+  title = { fr: `Vol ${f}–${to} pas cher : prix et compagnies 2026`, en: `Cheap flights ${f} to ${to}: prices & airlines 2026`, ar: `رحلات ${f} – ${to} بأسعار رخيصة: الأسعار وشركات الطيران 2026` }[L];
+  description = { fr: `Comparez les vols ${f}–${to} (${route.o}–${route.d}) : compagnies, durée (${route.duration}), meilleure période pour réserver et astuces pour payer moins cher.`, en: `Compare ${f}–${to} (${route.o}–${route.d}) flights: airlines, flight time (${route.duration}), best time to book and money-saving tips.`, ar: `قارن رحلات ${f} – ${to} (${route.o}–${route.d}): شركات الطيران، مدة الرحلة (${route.duration})، أفضل وقت للحجز ونصائح للتوفير.` }[L];
+  h1 = { fr: `Vols ${f} – ${to}`, en: `Flights ${f} – ${to}`, ar: `رحلات ${f} – ${to}` }[L];
+  lead = { fr: `Trouvez le billet le moins cher entre ${f} et ${to} en comparant toutes les compagnies et agences en ligne.`, en: `Find the cheapest ticket between ${f} and ${to} across all airlines and online agencies.`, ar: `اعثر على أرخص تذكرة بين ${f} و${to} بمقارنة كل شركات الطيران والوكالات.` }[L];
+  crumbs.push({ name: t.nav.flights, path: P('flights') }, { name: `${f} – ${to}`, path: entry.path });
+  faq = {
+    fr: [
+      { q: `Combien de temps dure un vol ${f}–${to} ?`, a: `Environ ${route.duration} en vol direct. Avec escale, comptez davantage selon la correspondance.` },
+      { q: `Quelles compagnies desservent ${f}–${to} ?`, a: `${route.airlines}. Le comparateur affiche toutes les compagnies qui opèrent la ligne aux dates choisies.` },
+      { q: `Quand réserver un vol ${f}–${to} pour l'été ?`, a: "Idéalement 3 à 4 mois à l'avance : la demande de la diaspora fait monter les prix dès le printemps." },
+    ],
+    en: [
+      { q: `How long is a ${f}–${to} flight?`, a: `About ${route.duration} non-stop.` },
+      { q: `Which airlines fly ${f}–${to}?`, a: `${route.airlines}. The search shows every airline on your dates.` },
+    ],
+    ar: [
+      { q: `كم تستغرق رحلة ${f} – ${to}؟`, a: `حوالي ${route.duration} في رحلة مباشرة.` },
+      { q: `ما شركات الطيران على هذا الخط؟`, a: `${route.airlines}.` },
+    ],
+  }[L];
+}
+if (city) {
+  const n = city.name[L];
+  title = { fr: `Hôtels à ${n} : où dormir et meilleurs quartiers (2026)`, en: `Hotels in ${n}: where to stay & best areas (2026)`, ar: `فنادق ${n}: أين تقيم وأفضل الأحياء (2026)` }[L];
+  description = { fr: `Où dormir à ${n} ? Les meilleurs quartiers, conseils pratiques et comparaison des prix des hôtels.`, en: `Where to stay in ${n}: best neighbourhoods, practical tips and hotel price comparison.`, ar: `أين تقيم في ${n}؟ أفضل الأحياء ونصائح عملية ومقارنة أسعار الفنادق.` }[L];
+  h1 = { fr: `Hôtels à ${n}`, en: `Hotels in ${n}`, ar: `فنادق ${n}` }[L];
+  lead = city.intro[L];
+  crumbs.push({ name: t.nav.hotels, path: P('hotels') }, { name: n, path: entry.path });
+}
+if (entry.kind === 'flights' || entry.kind === 'hotels' || entry.kind === 'blog') crumbs.push({ name: h1, path: entry.path });
+if (entry.kind === 'page' || entry.kind === 'contact') crumbs.push({ name: h1, path: entry.path });
+if (post) {
+  ({ title, description } = post.data); h1 = post.data.title; faq = post.data.faq;
+  const r = await render(post); Content = r.Content;
+  readMin = Math.max(2, Math.round((post.body ?? '').split(/\s+/).length / 220));
+  crumbs.push({ name: t.nav.blog, path: P('blog') }, { name: post.data.title, path: entry.path });
+  jsonld.push({ '@context': 'https://schema.org', '@type': 'Article', headline: post.data.title, description: post.data.description, inLanguage: L,
+    datePublished: post.data.date.toISOString(), dateModified: (post.data.updated ?? post.data.date).toISOString(),
+    author: { '@type': 'Person', name: PUBLISHER }, publisher: { '@type': 'Organization', name: BRAND, url: SITE }, mainEntityOfPage: SITE + entry.path });
+}
+
+if (entry.kind === 'home') {
+  jsonld.push({ '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND, url: SITE + P('home'), inLanguage: L },
+    { '@context': 'https://schema.org', '@type': 'Organization', name: BRAND, url: SITE, logo: SITE + '/favicon.svg' });
+} else {
+  jsonld.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE + c.path })) });
+}
+if (faq.length) jsonld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) });
+
+const svcCards = SERVICES.map((s) => ({ href: P(s.key), title: s.content[L].h1, text: s.content[L].description }));
+const routeCards = ROUTES.map((r) => ({ href: `${P('flights')}${r.slug[L]}/`, title: `${r.from[L]} – ${r.to[L]}`, text: `${r.o} → ${r.d} · ${r.duration}` }));
+const cityCards = CITIES.map((c) => ({ href: `${P('hotels')}${c.slug[L]}/`, title: c.name[L], text: c.intro[L].slice(0, 110) + '…' }));
+const postCards = (list: typeof posts) => list.map((p) => ({ href: postPath(p), title: p.data.title, text: p.data.description }));
+const related = post ? posts.filter((p) => p.id !== post.id && p.data.category === post.data.category).slice(0, 3)
+  : posts.filter((p) => service && p.data.programs.some((x) => service.programs.includes(x as any))).slice(0, 3);
+const hotelLinks = [aff('tripcom'), aff('booking')].filter(Boolean);
+---
+<Base locale={L} title={title} description={description} path={entry.path} alternates={alternates} jsonld={jsonld} ogType={post ? 'article' : 'website'}>
+  <section class="hero">
+    <div class="wrap">
+      {entry.kind !== 'home' && (
+        <nav class="crumbs" aria-label="breadcrumb">{crumbs.map((c, i) => i < crumbs.length - 1 ? <><a href={c.path}>{c.name}</a> › </> : <span>{c.name}</span>)}</nav>
+      )}
+      <h1>{h1}</h1>
+      {lead && <p class="lead">{lead}</p>}
+      {post && <p class="lead" style="font-size:.9rem">{t.updated} {fmtDate(post.data.updated ?? post.data.date)} · {readMin} {t.minutes}</p>}
+      {(entry.kind === 'home' || entry.kind === 'flights') && <FlightSearch locale={L} sub={entry.kind} />}
+      {route && <FlightSearch locale={L} o={route.o} d={route.d} sub={route.key} />}
+    </div>
+  </section>
+
+  {entry.kind === 'home' && (
+    <>
+      <section class="section"><div class="wrap">
+        <h2>{t.services}</h2>
+        <div class="grid">{svcCards.map((c) => <a class="card" href={c.href}><h3>{c.title}</h3><p>{c.text}</p></a>)}</div>
+      </div></section>
+      <section class="section alt"><div class="wrap">
+        <h2>{t.routes}</h2>
+        <div class="grid">{routeCards.map((c) => <a class="card" href={c.href}><h3>{c.title}</h3><p>{c.text}</p></a>)}</div>
+      </div></section>
+      <section class="section"><div class="wrap">
+        <h2>{t.nav.hotels}</h2>
+        <div class="grid">{cityCards.map((c) => <a class="card" href={c.href}><h3>{c.title}</h3><p>{c.text}</p></a>)}</div>
+      </div></section>
+      {posts.length > 0 && <section class="section alt"><div class="wrap">
+        <h2>{t.nav.blog}</h2>
+        <div class="grid">{postCards(posts.slice(0, 6)).map((c) => <a class="card" href={c.href}><h3>{c.title}</h3><p>{c.text}</p></a>)}</div>
+        <p><a href={P('blog')}>{t.allGuides} →</a></p>
+      </div></section>}
+    </>
+  )}
+
+  {entry.kind === 'flights' && page && (
+    <div class="wrap"><article class="prose">
+      <h2>{t.routes}</h2>
+      <div class="grid">{routeCards.map((c) => <a class="card" href={c.href}><h3>{c.title}</h3><p>{c.text}</p></a>)}</div>
+      <Fragment set:html={page.html} />
+      <AffBox locale={L} programs={['aviasales', 'kiwi']} title={t.compare} />
+    </article></div>
+  )}
+
+  {route && (
+    <div class="wrap"><article class="prose">
+      <table>
+        <tbody>
+          <tr><th>{{ fr: 'Aéroports', en: 'Airports', ar: 'المطارات' }[L]}</th><td>{route.o} → {route.d}</td></tr>
+          <tr><th>{{ fr: 'Durée (vol direct)', en: 'Non-stop flight time', ar: 'مدة الرحلة المباشرة' }[L]}</th><td>~{route.duration}</td></tr>
+          <tr><th>{{ fr: 'Compagnies', en: 'Airlines', ar: 'شركات الطيران' }[L]}</th><td>{route.airlines}</td></tr>
+        </tbody>
+      </table>
+      <h2>{{ fr: `Bien choisir son vol ${route.from.fr}–${route.to.fr}`, en: 'Choosing your flight', ar: 'كيف تختار رحلتك' }[L]}</h2>
+      <p>{route.note[L]}</p>
+      <AffBox locale={L} programs={['aviasales', 'kiwi']} title={t.compare} />
+      <h2>{{ fr: 'Après le vol', en: 'After you land', ar: 'بعد الوصول' }[L]}</h2>
+      <ul>
+        <li><a href={P('transfer')}>{t.nav.transfer}</a> · <a href={P('car')}>{t.nav.car}</a> · <a href={P('esim')}>{t.nav.esim}</a></li>
+        {route.city && <li><a href={`${P('hotels')}${CITIES.find((c) => c.key === route.city)!.slug[L]}/`}>{t.nav.hotels} — {route.to[L]}</a></li>}
+        <li><a href={P('claim')}>{{ fr: 'Vol retardé de plus de 3 h ? Jusqu\'à 250 € par passager', en: 'Delayed 3+ hours? Up to €250 per passenger', ar: 'تأخرت رحلتك أكثر من 3 ساعات؟ حتى 250 يورو' }[L]}</a></li>
+      </ul>
+      <Faq locale={L} items={faq} />
+      <h2>{t.routes}</h2>
+      <div class="grid">{routeCards.filter((c) => c.href !== entry.path).slice(0, 6).map((c) => <a class="card" href={c.href}><h3>{c.title}</h3><p>{c.text}</p></a>)}</div>
+    </article></div>
+  )}
+
+  {entry.kind === 'hotels' && page && (
+    <div class="wrap"><article class="prose">
+      <h2>{t.cities}</h2>
+      <div class="grid">{cityCards.map((c) => <a class="card" href={c.href}><h3>{c.title}</h3><p>{c.text}</p></a>)}</div>
+      {page.html && <Fragment set:html={page.html} />}
+      <AffBox locale={L} programs={['tripcom', 'booking']} title={t.seeOffers} />
+    </article></div>
+  )}
+
+  {city && (
+    <div class="wrap"><article class="prose">
+      <h2>{{ fr: `Dans quel quartier dormir à ${city.name.fr} ?`, en: `Where to stay in ${city.name.en}`, ar: `في أي حي تقيم في ${city.name.ar}؟` }[L]}</h2>
+      {city.areas[L].map((a) => <><h3>{a.name}</h3><p>{a.text}</p></>)}
+      <AffBox locale={L} programs={['tripcom', 'booking']} title={t.seeOffers} />
+      <h2>{{ fr: 'Conseil pratique', en: 'Practical tip', ar: 'نصيحة عملية' }[L]}</h2>
+      <p>{city.tip[L]}</p>
+      <ul>
+        <li><a href={P('transfer')}>{t.nav.transfer} ({city.iata})</a></li>
+        <li><a href={P('car')}>{t.nav.car}</a></li>
+        {ROUTES.filter((r) => r.city === city.key).map((r) => <li><a href={`${P('flights')}${r.slug[L]}/`}>{t.nav.flights} {r.from[L]} – {r.to[L]}</a></li>)}
+      </ul>
+      <h2>{t.cities}</h2>
+      <div class="grid">{cityCards.filter((c) => c.href !== entry.path).map((c) => <a class="card" href={c.href}><h3>{c.title}</h3><p>{c.text}</p></a>)}</div>
+    </article></div>
+  )}
+
+  {service && sc && (
+    <div class="wrap"><article class="prose">
+      <AffBox locale={L} programs={service.programs} urls={service.urls} title={t.compare} />
+      {sc.sections.map((s) => <><h2>{s.h2}</h2><Fragment set:html={s.html} /></>)}
+      <AffBox locale={L} programs={service.programs} urls={service.urls} title={t.seeOffers} />
+      <Faq locale={L} items={faq} />
+      {related.length > 0 && <><h2>{t.related}</h2><div class="grid">{postCards(related).map((c) => <a class="card" href={c.href}><h3>{c.title}</h3><p>{c.text}</p></a>)}</div></>}
+    </article></div>
+  )}
+
+  {entry.kind === 'blog' && (
+    <div class="wrap section">
+      <div class="grid">{postCards(posts).map((c) => <a class="card" href={c.href}><h3>{c.title}</h3><p>{c.text}</p></a>)}</div>
+    </div>
+  )}
+
+  {post && Content && (
+    <div class="wrap"><article class="prose">
+      <Content />
+      <AffBox locale={L} programs={post.data.programs as any} title={t.seeOffers} />
+      <Faq locale={L} items={faq} />
+      {related.length > 0 && <><h2>{t.related}</h2><div class="grid">{postCards(related).map((c) => <a class="card" href={c.href}><h3>{c.title}</h3><p>{c.text}</p></a>)}</div></>}
+    </article></div>
+  )}
+
+  {entry.kind === 'page' && page && (
+    <div class="wrap section"><article class="prose"><Fragment set:html={page.html} /></article></div>
+  )}
+
+  {entry.kind === 'contact' && (
+    <div class="wrap section"><article class="prose">
+      {WEB3FORMS_KEY ? (
+        <form action="https://api.web3forms.com/submit" method="POST" class="search" style="grid-template-columns:1fr;box-shadow:none;border:1px solid var(--line)">
+          <input type="hidden" name="access_key" value={WEB3FORMS_KEY} />
+          <input type="hidden" name="subject" value="AlgeriaBooking — contact" />
+          <input type="checkbox" name="botcheck" style="display:none" />
+          <div><label for="cn">{{ fr: 'Nom', en: 'Name', ar: 'الاسم' }[L]}</label><input id="cn" name="name" required /></div>
+          <div><label for="ce">Email</label><input id="ce" type="email" name="email" required /></div>
+          <div><label for="cm">Message</label><textarea id="cm" name="message" rows="6" required style="width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit"></textarea></div>
+          <button class="btn" type="submit">{{ fr: 'Envoyer', en: 'Send', ar: 'إرسال' }[L]}</button>
+        </form>
+      ) : (
+        <p>Email : <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+      )}
+    </article></div>
+  )}
+</Base>
