@@ -17,7 +17,7 @@
 export const WL = { live: false, base: 'https://search.algeriabooking.com' };
 
 /** Token Cloudflare Web Analytics (data-cf-beacon) */
-export const CF_BEACON = '';
+export const CF_BEACON = 'd17190941d594f17a069c2621e882a14';
 
 export const TP = {
   marker: '278558',
