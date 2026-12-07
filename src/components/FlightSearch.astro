@@ -3,37 +3,86 @@ import { UI, type Locale } from '../data/i18n';
 import { TP, WL } from '../data/affiliates';
 import { aviasalesLink } from '../lib/links';
 import { ORIGINS, DESTS } from '../data/places';
+import { AIRPORT_LIST } from '../data/airports';
 interface Props { locale: Locale; o?: string; d?: string; sub?: string }
 const { locale, o = 'PAR', d = 'ALG', sub = 'form' } = Astro.props;
 const t = UI[locale];
-const EXTRA: [string, string][] = [['GJL', 'Jijel'], ['BLJ', 'Batna'], ['BSK', 'Biskra'], ['GHA', 'Ghardaïa'], ['ELU', 'El Oued'], ['TMR', 'Tamanrasset'], ['DJG', 'Djanet'], ['TMX', 'Timimoun'], ['CFK', 'Chlef'], ['MED', 'Medina'], ['NYC', 'New York']];
-const AIRPORTS: [string, string][] = [...ORIGINS, ...DESTS].map((x) => [x.code, x.name[locale]] as [string, string]).concat(EXTRA);
+// Noms localisés pour les villes du site, noms anglais pour le reste
+const local = Object.fromEntries([...ORIGINS, ...DESTS].map((x) => [x.code, x.name[locale]]));
+const LIST: [string, string][] = AIRPORT_LIST.map(([c, n]) => [c, local[c] ?? n]);
+const label = (c: string) => { const n = LIST.find(([x]) => x === c)?.[1]; return n ? `${n} (${c})` : c; };
 const fallback = aviasalesLink('https://www.aviasales.com/', sub);
+const ph = { en: 'City or airport', fr: 'Ville ou aéroport', ar: 'مدينة أو مطار' }[locale];
 ---
-<form class="search" data-fs data-marker={TP.marker} data-trs={TP.trs} data-sub={sub} data-wl={WL.live ? WL.base : ""} action={fallback} method="get">
+<form class="search" data-fs data-marker={TP.marker} data-trs={TP.trs} data-sub={sub} data-wl={WL.live ? WL.base : ''} data-locale={locale} action={fallback} method="get">
   <div><label for={`o-${sub}`}>{t.from}</label>
-    <input id={`o-${sub}`} name="o" list="ab-airports" value={o} maxlength="40" autocomplete="off" required /></div>
+    <input id={`o-${sub}`} name="o" list={`ol-${sub}`} value={label(o)} placeholder={ph} maxlength="60" autocomplete="off" required data-ac />
+    <datalist id={`ol-${sub}`}></datalist></div>
   <div><label for={`d-${sub}`}>{t.to}</label>
-    <input id={`d-${sub}`} name="d" list="ab-airports" value={d} maxlength="40" autocomplete="off" required /></div>
+    <input id={`d-${sub}`} name="d" list={`dl-${sub}`} value={label(d)} placeholder={ph} maxlength="60" autocomplete="off" required data-ac />
+    <datalist id={`dl-${sub}`}></datalist></div>
   <div><label for={`dd-${sub}`}>{t.depart}</label><input id={`dd-${sub}`} name="dd" type="date" required /></div>
   <div><label for={`rd-${sub}`}>{t.ret}</label><input id={`rd-${sub}`} name="rd" type="date" /></div>
   <div><label for={`p-${sub}`}>{t.pax}</label>
-    <select id={`p-${sub}`} name="p">{[1,2,3,4,5,6].map((n) => <option value={n}>{n}</option>)}</select></div>
+    <select id={`p-${sub}`} name="p">{[1, 2, 3, 4, 5, 6].map((n) => <option value={n}>{n}</option>)}</select></div>
   <button class="btn" type="submit">{t.search}</button>
-  <datalist id="ab-airports">{AIRPORTS.map(([c, n]) => <option value={c}>{n} ({c})</option>)}</datalist>
+  <script type="application/json" data-list set:html={JSON.stringify(LIST)} />
 </form>
 <script>
-  const code = (v: string) => { const m = v.toUpperCase().match(/\b([A-Z]{3})\b/); return m ? m[1] : v.toUpperCase().slice(0, 3); };
+  const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
   const ddmm = (s: string) => { const [, m, d] = s.split('-'); return d + m; };
   document.querySelectorAll<HTMLFormElement>('form[data-fs]').forEach((f) => {
+    const LIST: [string, string][] = JSON.parse(f.querySelector('[data-list]')!.textContent || '[]');
+    const loc = f.dataset.locale === 'ar' ? 'ar' : f.dataset.locale === 'fr' ? 'fr' : 'en';
+    const known = new Map<string, string>(); // libellé normalisé → code
+    LIST.forEach(([c, n]) => { known.set(norm(`${n} (${c})`), c); known.set(norm(n), c); });
+
+    // Résout un libellé saisi en code IATA
+    const resolve = (v: string) => {
+      const p = v.match(/\(([A-Za-z]{3})\)\s*$/); if (p) return p[1].toUpperCase();
+      const k = known.get(norm(v)); if (k) return k;
+      if (/^[A-Za-z]{3}$/.test(v.trim())) return v.trim().toUpperCase();
+      return null;
+    };
+
+    f.querySelectorAll<HTMLInputElement>('input[data-ac]').forEach((inp) => {
+      const dl = document.getElementById(inp.getAttribute('list')!) as HTMLDataListElement;
+      const fill = (items: [string, string][]) => { dl.innerHTML = ''; items.slice(0, 12).forEach(([c, n]) => { const o = document.createElement('option'); o.value = `${n} (${c})`; dl.appendChild(o); }); };
+      let timer: number | undefined, last = '';
+      inp.addEventListener('focus', () => { if (inp.value.match(/\([A-Z]{3}\)$/)) inp.select(); });
+      inp.addEventListener('input', () => {
+        inp.setCustomValidity('');
+        const q = inp.value.trim(); if (q.length < 2 || /\([A-Z]{3}\)$/.test(q)) return;
+        const nq = norm(q);
+        fill(LIST.filter(([c, n]) => norm(n).startsWith(nq) || c.toLowerCase() === nq));
+        clearTimeout(timer);
+        timer = window.setTimeout(async () => {
+          if (q === last) return; last = q;
+          try {
+            const url = `https://autocomplete.travelpayouts.com/places2?term=${encodeURIComponent(q)}&locale=${loc}&types[]=city&types[]=airport`;
+            const res = await (await fetch(url)).json();
+            const items: [string, string][] = (res || []).filter((x: any) => x.code).map((x: any) => {
+              const name = x.type === 'airport' ? `${x.name}, ${x.city_name || ''}`.replace(/, $/, '') : x.name;
+              return [x.code, `${name}${x.country_name ? ', ' + x.country_name : ''}`];
+            });
+            items.forEach(([c, n]) => { known.set(norm(`${n} (${c})`), c); });
+            if (items.length) fill(items);
+          } catch { /* la liste locale reste affichée */ }
+        }, 200);
+      });
+    });
+
     const dd = f.querySelector<HTMLInputElement>('[name=dd]')!;
-    const t = new Date(Date.now() + 30 * 864e5);
-    if (!dd.value) dd.value = t.toISOString().slice(0, 10);
+    if (!dd.value) dd.value = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
     dd.min = new Date().toISOString().slice(0, 10);
+
     f.addEventListener('submit', (e) => {
       e.preventDefault();
-      const v = (n: string) => (f.elements.namedItem(n) as HTMLInputElement).value;
-      const path = code(v('o')) + ddmm(v('dd')) + code(v('d')) + (v('rd') ? ddmm(v('rd')) : '') + v('p');
+      const el = (n: string) => f.elements.namedItem(n) as HTMLInputElement;
+      const o = resolve(el('o').value), d = resolve(el('d').value);
+      // Ville inconnue (et autocomplétion indisponible) : on ouvre le moteur de recherche complet
+      if (!o || !d) { window.location.href = f.dataset.wl ? f.dataset.wl + '/' : f.action; return; }
+      const path = o + ddmm(el('dd').value) + d + (el('rd').value ? ddmm(el('rd').value) : '') + el('p').value;
       if (f.dataset.wl) { window.location.href = f.dataset.wl + '/?flightSearch=' + path; return; }
       const u = new URL('https://tp.media/r');
       u.searchParams.set('marker', f.dataset.marker + '.' + f.dataset.sub);
