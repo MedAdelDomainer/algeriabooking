@@ -14,7 +14,7 @@
  * Aviasales est construit directement (format officiel tp.media/r, p=4114).
  */
 /** White Label Aviasales sur search.algeriabooking.com — passer WL_LIVE à true quand le CNAME est actif. */
-export const WL = { live: false, base: 'https://search.algeriabooking.com' };
+export const WL = { live: true, base: 'https://search.algeriabooking.com' };
 
 /** Token Cloudflare Web Analytics (data-cf-beacon) */
 export const CF_BEACON = 'd17190941d594f17a069c2621e882a14';
